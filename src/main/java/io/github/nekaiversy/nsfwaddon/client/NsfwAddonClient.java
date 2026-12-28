@@ -18,7 +18,7 @@ public final class NsfwAddonClient implements ClientModInitializer, MedicalOverl
         MedicalClient.registerOverlay(this);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             SelfHarmScreen.ensureOpen(client);
-            SuicideClient.tick(client);
+            SuicideClient.tick(client); TotemBreak.tick(client);
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SuicideClient.disconnect());
     }
@@ -42,7 +42,7 @@ public final class NsfwAddonClient implements ClientModInitializer, MedicalOverl
     }
 
     @Override public void extract(GuiGraphicsExtractor g) {
-        SuicideClient.extractOverlay(g);
+        SuicideClient.extractOverlay(g); TotemBreak.draw(g);
         if (Minecraft.getInstance().gui.screen() instanceof CrisisScreen screen) screen.extractButton(g);
     }
 }

@@ -1,0 +1,39 @@
+package io.github.nekaiversy.nsfwaddon.mixin;
+
+import io.github.nekaiversy.nsfwaddon.gore.*;
+import io.github.safedecimal.decayingaftermath.medical.*;
+import org.spongepowered.asm.mixin.*;
+
+@Mixin(value=BodyModel.class,remap=false)
+abstract class BodyMixin implements BodyAccess {
+    @Shadow private float blood, oxygen, energy, bpm, brainHealth;
+    @Shadow private int cardiacTicks, dyingTicks, wakeTicks, lastStandingTicks, stableTicks, cprSupportTicks;
+    @Shadow private boolean lastStandingRecovery, voluntarySleeping;
+    @Shadow private BodySnapshot.Mode mode;
+    @Shadow @Final private float[] integrity;
+    @Shadow @Final private BleedProfile[] bleeding;
+    @Shadow @Final private BleedProfile[] suppressedBleeding;
+    @Shadow private SurvivalModel survival;
+    @Shadow private void reconcileBlood(){throw new AssertionError();}
+
+    // Restore the same medical body in place so internal wounds, amputations, drains and timers survive.
+    @Override public void nsfwaddon$rescue(){
+        blood=Trauma.floor(blood,.25f);
+        oxygen=Trauma.floor(oxygen,.30f);
+        energy=Trauma.floor(energy,.20f);
+        brainHealth=Trauma.floor(brainHealth,.35f);
+        for(var part:BodyPart.values()){
+            int i=part.ordinal();
+            if(part.isVital()) integrity[i]=Trauma.floor(integrity[i],.15f);
+            bleeding[i]=bleeding[i].scale(.75f);
+            suppressedBleeding[i]=suppressedBleeding[i].scale(.75f);
+        }
+        mode=BodySnapshot.Mode.UNCONSCIOUS;
+        cardiacTicks=wakeTicks=lastStandingTicks=stableTicks=cprSupportTicks=0;
+        dyingTicks=-1;
+        voluntarySleeping=lastStandingRecovery=false;
+        bpm=85;
+        reconcileBlood();
+        survival.mental().onNearDeath(.25f);
+    }
+}

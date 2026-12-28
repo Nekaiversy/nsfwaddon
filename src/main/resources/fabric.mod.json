@@ -11,6 +11,7 @@
     "issues": "https://github.com/Nekaiversy/nsfwaddon/issues"
   },
   "environment": "*",
+  "mixins": ["nsfwaddon.mixins.json"],
   "entrypoints": {
     "main": ["io.github.nekaiversy.nsfwaddon.NsfwAddon"],
     "client": ["io.github.nekaiversy.nsfwaddon.client.NsfwAddonClient"]

@@ -114,6 +114,38 @@ public final class InstallationGameTest implements FabricClientGameTest {
                         && ServerMedicalSystem.get(player(s)).mode() == BodySnapshot.Mode.CONSCIOUS,
                         "Cancelled action survived a full recovery"));
             }
+            if (both) {
+                server.runOnServer(s -> execute(s,"nsfw gui",true));
+                context.waitFor(c -> c.gui.screen()!=null && c.gui.screen().getClass().getSimpleName().equals("GoreScreen"),120);
+                context.waitTicks(4);
+                context.takeScreenshot("gameplay");
+                context.runOnClient(c -> c.gui.screen().onClose());
+                for (String level : new String[]{"low","medium","hard","realistic"}) {
+                    server.runOnServer(s -> execute(s,"nsfw setGoreLvL "+level,true));
+                    context.waitTicks(3);
+                }
+                server.runOnServer(s -> {
+                    execute(s,"nsfw setGoreLvL hard",true);
+                    var p=player(s);
+                    var model=ServerMedicalSystem.get(p);
+                    model.adminSetPart(BodyPart.RIGHT_ARM,"infection",.35f);
+                    model.adminSetFracture(BodyPart.RIGHT_ARM,true);
+                    p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new ItemStack(Items.TOTEM_OF_UNDYING));
+                    model.kill();
+                });
+                context.waitTicks(2);
+                server.runOnServer(s -> {
+                    var p=player(s);
+                    var body=ServerMedicalSystem.get(p).snapshot();
+                    check(p.getOffhandItem().isEmpty(),"Totem was not consumed");
+                    check(body.mode()==BodySnapshot.Mode.UNCONSCIOUS,"Hard rescue failed "+body.mode());
+                    check(body.part(BodyPart.RIGHT_ARM).fractured() && body.part(BodyPart.RIGHT_ARM).infection()>.3f,"Wounds were healed");
+                    check(!p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION),"Full regeneration was applied");
+                    ServerMedicalSystem.healFully(p);
+                    execute(s,"nsfw setGoreLvL medium",true);
+                });
+                context.waitTicks(55);
+            }
             System.out.println("INSTALLATION_PASS profile=" + profile + " commands, permissions, HUD and recovery");
         }
     }
