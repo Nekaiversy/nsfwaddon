@@ -13,6 +13,10 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(value=RagWorld.class,remap=false)
 abstract class FallMixin {
+    @org.spongepowered.asm.mixin.injection.Inject(method="stand",at=@At("HEAD"),cancellable=true)
+    private static void nsfwaddon$prone(ServerPlayer p,org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci){
+        if(Tissues.terminal(p))ci.cancel();
+    }
     @ModifyExpressionValue(method="spawn(Lnet/minecraft/world/entity/LivingEntity;ZLjava/util/List;Lnet/minecraft/world/phys/Vec3;)Lio/github/safedecimal/decayingaftermath/ragdola/RagBody;",
             at=@At(value="INVOKE",target="Lio/github/safedecimal/decayingaftermath/anatomy/Anatomy;rest(Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/List;"))
     private List<Segment> nsfwaddon$launch(List<Segment> original,LivingEntity entity,boolean dead,List<Segment> prior,Vec3 velocity){

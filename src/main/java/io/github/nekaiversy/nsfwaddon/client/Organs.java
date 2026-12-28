@@ -92,7 +92,7 @@ public final class Organs {
                 g.pose().popMatrix();
             }
             if(!GoreClient.level.detailed())continue;
-            boolean hole=(organ==LEFT_LUNG&&punctures.left()>0)||(organ==RIGHT_LUNG&&punctures.right()>0);
+            boolean hole=TissueView.punctured(organ)||(organ==LEFT_LUNG&&punctures.left()>0)||(organ==RIGHT_LUNG&&punctures.right()>0);
             if(hole||health<.93f){
                 int cx=(int)slot.x,cy=(int)slot.y;
                 g.fill(cx-2,cy,cx+1,cy+1,0xff9b202c);

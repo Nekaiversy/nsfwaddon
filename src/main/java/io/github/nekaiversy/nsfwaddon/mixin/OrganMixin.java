@@ -22,6 +22,7 @@ abstract class OrganMixin {
     @Inject(method=EXTRACT,at=@At("TAIL"))
     private static void nsfwaddon$organs(GuiGraphicsExtractor g,BodySnapshot body,double x,double y,
             BodyPart part,boolean slim,int flash,CallbackInfo ci){
+        if(part!=null&&!body.part(part).amputated())TissueView.overlay(g,part,slim);
         Organs.draw(g,body,x,y,part,flash);
     }
 }

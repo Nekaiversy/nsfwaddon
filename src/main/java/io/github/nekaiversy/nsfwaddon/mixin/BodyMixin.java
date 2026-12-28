@@ -22,6 +22,16 @@ abstract class BodyMixin implements BodyAccess {
         return Tumble.redirect(hits,Falls.contact((BodyModel)(Object)this));
     }
 
+    @Override public void nsfwaddon$necrosis(int index,int stage){
+        float cap=stage==2?.4f:stage==3?.19f:.09f;
+        integrity[index]=Math.min(integrity[index],cap);
+    }
+    @org.spongepowered.asm.mixin.injection.Inject(method="damage(Lio/github/safedecimal/decayingaftermath/medical/BodyPart;FLio/github/safedecimal/decayingaftermath/medical/DamageKind;Lio/github/safedecimal/decayingaftermath/medical/TorsoRegion;I)V",
+            at=@org.spongepowered.asm.mixin.injection.At("TAIL"))
+    private void nsfwaddon$puncture(BodyPart part,float amount,DamageKind kind,TorsoRegion region,int site,
+                                    org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci){
+        if(part==BodyPart.TORSO&&kind==DamageKind.PUNCTURE&&amount>=4)Tissues.of((BodyModel)(Object)this).penetrate(region);
+    }
     // Restore the same medical body in place so internal wounds, amputations, drains and timers survive.
     @Override public void nsfwaddon$rescue(){
         blood=Trauma.floor(blood,.25f);
