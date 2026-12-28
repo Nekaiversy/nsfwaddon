@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "nsfwaddon_install_test",
+  "version": "1.0.0",
+  "name": "Optional addon installation tests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "io.github.nekaiversy.installation.InstallationGameTest"
+    ]
+  },
+  "depends": {
+    "fabric-client-gametest-api-v1": "*"
+  }
+}

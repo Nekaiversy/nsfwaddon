@@ -7,7 +7,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -17,21 +17,30 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - run: ./gradlew --no-daemon build
-      - name: Check the packaged addon
+      - name: Build and test
+        run: |
+          ./gradlew --no-daemon build
+          python3 ci/check-packages.py
+          sha256sum build/libs/nsfwaddon-*.jar
+      - name: Report test results
+        if: always()
         run: |
           python3 - <<'PY'
-          import json
           from pathlib import Path
-          from zipfile import ZipFile
-
-          version = Path("VERSION").read_text().strip()
-          with ZipFile(f"build/libs/gore-18-plus-addon-{version}.jar") as jar:
-              mod = json.loads(jar.read("fabric.mod.json"))
-              print(json.dumps(mod, indent=2))
-              assert mod["version"] == version
-              assert "abjection" in mod["depends"]
-              assert "${" not in json.dumps(mod)
-              for entry in mod["entrypoints"]["main"]:
-                  assert entry.replace(".", "/") + ".class" in jar.namelist()
+          from xml.etree.ElementTree import parse
+          reports = [parse(p).getroot() for p in Path('build/test-results/test').glob('TEST-*.xml')]
+          for report in reports:
+              for case in report.iter('testcase'):
+                  for issue in case.findall('failure') + case.findall('error'):
+                      print(case.get('name'), issue.get('message'), (issue.text or '')[:1200])
+          counts = {key: sum(int(report.get(key, 0)) for report in reports) for key in ('tests','errors','failures','skipped')}
+          print('JUnit', counts)
+          assert counts['tests'] and not any(counts[k] for k in ('errors','failures','skipped'))
           PY
+      - name: Save tested JAR
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: nsfwaddon-${{ github.sha }}
+          path: build/libs/nsfwaddon-*.jar
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,32 @@
+{
+  "crisis_click": {
+    "subtitle": "nsfwaddon.subtitle.crisis_click",
+    "sounds": [
+      "nsfwaddon:crisis_click"
+    ]
+  },
+  "selfdestruct1": {
+    "sounds": [
+      {
+        "name": "nsfwaddon:selfdestruct1",
+        "stream": false
+      }
+    ]
+  },
+  "selfdestruct2": {
+    "sounds": [
+      {
+        "name": "nsfwaddon:selfdestruct2",
+        "stream": false
+      }
+    ]
+  },
+  "headgib": {
+    "sounds": [
+      {
+        "name": "nsfwaddon:headgib",
+        "stream": false
+      }
+    ]
+  }
+}

@@ -6,4 +6,9 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'gore-18-plus-addon'
+rootProject.name = 'nsfwaddon'
+
+if (providers.gradleProperty('installation').isPresent()) {
+    include 'installation'
+    project(':installation').projectDir = file('ci/installation')
+}

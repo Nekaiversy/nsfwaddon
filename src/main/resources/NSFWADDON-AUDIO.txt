@@ -1,0 +1,9 @@
+NSFW|Addon
+
+The confirmation sound in assets/nsfwaddon/sounds/crisis_click.ogg
+was edited for Abjection from Kenney's Interface Sounds, click_001.
+https://opengameart.org/content/interface-sounds
+CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+
+The other effects were moved from Nekaiversy/abjection together with the
+corresponding gameplay code. See the included Abjection license.

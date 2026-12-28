@@ -1,23 +1,25 @@
 {
   "schemaVersion": 1,
-  "id": "gore_18_plus_addon",
+  "id": "nsfwaddon",
   "version": "${version}",
-  "name": "Gore & 18+ Addon",
+  "name": "NSFW|Addon",
   "description": "An official addon by Nekaiversy that adds 18+ content to Abjection.",
   "authors": ["Nekaiversy"],
+  "license": "MIT",
   "contact": {
-    "sources": "https://github.com/Nekaiversy/gore-18-plus-addon",
-    "issues": "https://github.com/Nekaiversy/gore-18-plus-addon/issues"
+    "sources": "https://github.com/Nekaiversy/nsfwaddon",
+    "issues": "https://github.com/Nekaiversy/nsfwaddon/issues"
   },
   "environment": "*",
   "entrypoints": {
-    "main": ["io.github.nekaiversy.gore18plus.Gore18PlusAddon"]
+    "main": ["io.github.nekaiversy.nsfwaddon.NsfwAddon"],
+    "client": ["io.github.nekaiversy.nsfwaddon.client.NsfwAddonClient"]
   },
   "depends": {
     "fabricloader": ">=${loader_version}",
     "minecraft": "${minecraft_version}",
     "java": ">=25",
     "fabric-api": "*",
-    "abjection": "*"
+    "abjection": ">=${abjection_version}"
   }
 }
