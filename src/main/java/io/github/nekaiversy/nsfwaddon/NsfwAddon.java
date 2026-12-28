@@ -18,5 +18,6 @@ public final class NsfwAddon implements ModInitializer {
             ServerSuicideSystem.cancel(player);
         });
         AddonCommands.register();
+        io.github.nekaiversy.nsfwaddon.gore.GoreRules.register();
     }
 }

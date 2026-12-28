@@ -20,5 +20,17 @@
   "nsfwaddon.thought.suicide.depressed.3": "Никакого страха. Только пустота и облегчение. Скоро я просто перестану существовать.",
   "nsfwaddon.thought.suicide.depressed.4": "Вот и всё. Больше никаких пробуждений и этой грязи вокруг. Закрываю глаза и жду...",
   "nsfwaddon.suicide.unavailable": "Сейчас это невозможно.",
-  "nsfwaddon.self_harm.unavailable": "Сейчас это действие недоступно."
+  "nsfwaddon.self_harm.unavailable": "Сейчас это действие недоступно.",
+  "nsfwaddon.gameplay": "Гэймплей",
+  "nsfwaddon.gore.label": "Уровень Gore",
+  "nsfwaddon.gore.low": "Лёгкий",
+  "nsfwaddon.gore.medium": "Средний",
+  "nsfwaddon.gore.hard": "Сложный",
+  "nsfwaddon.gore.realistic": "Реалистичный",
+  "nsfwaddon.gore.low.hint": "Меньше видимой крови и следов ран.",
+  "nsfwaddon.gore.medium.hint": "Обычные травмы и тотемы Abjection.",
+  "nsfwaddon.gore.hard.hint": "Видимые пробития, кувырки при падении и ослабленные тотемы.",
+  "nsfwaddon.gore.realistic.hint": "Объёмные органы, некроз, разделение тела и потеря контроля при падении. Тотем ломается и не спасает.",
+  "nsfwaddon.gore.io": "Не удалось сохранить уровень Gore.",
+  "nsfwaddon.gore.set": "Уровень Gore изменён на «%s»"
 }

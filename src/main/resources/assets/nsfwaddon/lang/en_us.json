@@ -20,5 +20,17 @@
   "nsfwaddon.thought.suicide.depressed.3": "No fear at all. Only emptiness and relief. Soon I will simply cease to exist.",
   "nsfwaddon.thought.suicide.depressed.4": "This is it. No more waking up, no more of this filth around me. Closing my eyes...",
   "nsfwaddon.suicide.unavailable": "You cannot do that right now.",
-  "nsfwaddon.self_harm.unavailable": "You cannot start this action right now."
+  "nsfwaddon.self_harm.unavailable": "You cannot start this action right now.",
+  "nsfwaddon.gameplay": "Gameplay",
+  "nsfwaddon.gore.label": "Gore level",
+  "nsfwaddon.gore.low": "Low",
+  "nsfwaddon.gore.medium": "Medium",
+  "nsfwaddon.gore.hard": "Hard",
+  "nsfwaddon.gore.realistic": "Realistic",
+  "nsfwaddon.gore.low.hint": "Reduced blood and wound effects.",
+  "nsfwaddon.gore.medium.hint": "Standard Abjection injuries and totems.",
+  "nsfwaddon.gore.hard.hint": "Visible punctures, tumbling in long falls and weaker totems.",
+  "nsfwaddon.gore.realistic.hint": "3D organs, necrosis, body separation and uncontrolled falls. Totems break without saving you.",
+  "nsfwaddon.gore.io": "Failed to save Gore level.",
+  "nsfwaddon.gore.set": "Gore level changed to %s"
 }

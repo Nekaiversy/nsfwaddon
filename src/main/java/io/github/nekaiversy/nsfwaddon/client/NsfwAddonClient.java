@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 public final class NsfwAddonClient implements ClientModInitializer, MedicalOverlay {
     @Override
     public void onInitializeClient() {
+        GoreClient.register();
         SelfHarmScreen.register();
         SuicideClient.register();
         MedicalClient.registerOverlay(this);
