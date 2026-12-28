@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "gore_18_plus_addon",
+  "version": "${version}",
+  "name": "Gore & 18+ Addon",
+  "description": "An official addon by Nekaiversy that adds 18+ content to Abjection.",
+  "authors": ["Nekaiversy"],
+  "contact": {
+    "sources": "https://github.com/Nekaiversy/gore-18-plus-addon",
+    "issues": "https://github.com/Nekaiversy/gore-18-plus-addon/issues"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.nekaiversy.gore18plus.Gore18PlusAddon"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=25",
+    "fabric-api": "*",
+    "abjection": "*"
+  }
+}
