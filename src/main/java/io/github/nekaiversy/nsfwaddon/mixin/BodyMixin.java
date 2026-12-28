@@ -16,6 +16,12 @@ abstract class BodyMixin implements BodyAccess {
     @Shadow private SurvivalModel survival;
     @Shadow private void reconcileBlood(){throw new AssertionError();}
 
+    @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method="lambda$fall$0",at=@org.spongepowered.asm.mixin.injection.At(
+            value="INVOKE",target="Lio/github/safedecimal/decayingaftermath/medical/FallTrauma;hits(F)Ljava/util/List;"))
+    private java.util.List<FallTrauma.Hit> nsfwaddon$impact(java.util.List<FallTrauma.Hit> hits){
+        return Tumble.redirect(hits,Falls.contact((BodyModel)(Object)this));
+    }
+
     // Restore the same medical body in place so internal wounds, amputations, drains and timers survive.
     @Override public void nsfwaddon$rescue(){
         blood=Trauma.floor(blood,.25f);

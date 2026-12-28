@@ -118,6 +118,8 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 server.runOnServer(s -> execute(s,"nsfw gui",true));
                 context.waitFor(c -> c.gui.screen()!=null && c.gui.screen().getClass().getSimpleName().equals("GoreScreen"),120);
                 context.waitTicks(4);
+                context.runOnClient(c->c.gui.toastManager().clear());
+                context.waitTicks(2);
                 context.takeScreenshot("gameplay");
                 context.runOnClient(c -> c.gui.screen().onClose());
                 for (String level : new String[]{"low","medium","hard","realistic"}) {

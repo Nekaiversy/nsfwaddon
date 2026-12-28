@@ -61,6 +61,7 @@ public final class GoreRules {
     }
     public static Component label(GoreLevel level) {return Component.translatable("nsfwaddon.gore."+level.id());}
     public static void register(){
+        Falls.register();
         PayloadTypeRegistry.clientboundPlay().register(GoreEvent.TYPE,GoreEvent.CODEC);
         ServerPlayConnectionEvents.JOIN.register((h,sender,server)->sync(h.player,false));
         ServerLifecycleEvents.SERVER_STOPPED.register(WORLDS::remove);

@@ -86,8 +86,8 @@ public final class TotemBreak {
                 double angle=i*2.39996;
                 float dx=(float)Math.cos(angle),dy=(float)Math.sin(angle);
                 float size=r*(.13f+(i%4)*.027f)*(1-f*f);
-                float dist=r*(.12f+f*(1.1f+i%5*.24f));
-                float px=x+dx*dist,py=y+dy*dist+r*(2.6f*f*f-.35f*f);
+                float dist=r*(.17f+.09f*dy+f*(.34f+((i*17)%23)*.084f));
+                float px=x+dx*dist,py=y+dy*dist+r*(2.6f*f*f-(.1f+i%4*.18f)*f);
                 int type=i%5==0?2:i%2;
                 if(shards[type]==null)shards[type]=Minigame3dRenderer.buildSingleBoxModel(
                         type*12,0,type*12,0,4,5,2,20.28f,0);
