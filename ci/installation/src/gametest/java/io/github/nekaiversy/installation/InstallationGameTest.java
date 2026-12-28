@@ -67,10 +67,30 @@ public final class InstallationGameTest implements FabricClientGameTest {
         properties.setProperty("view-distance", "3");
         properties.setProperty("simulation-distance", "4");
         properties.setProperty("server-ip", "127.0.0.1");
-        try (var server = context.worldBuilder().createServer(properties);
-             var connection = server.connect()) {
+        try (var server = context.worldBuilder().createServer(properties)) {
+            if(both){
+                try(var connection=server.connect()){
+                    context.waitFor(c->c.player!=null&&c.gui.screen()==null&&ClientMedicalState.received());
+                    server.runOnServer(s->{
+                        var result=new AtomicInteger();
+                        var source=player(s).createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS)
+                                .withCallback((ok,value)->result.set(ok?value:0));
+                        s.getCommands().performPrefixedCommand(source,"nsfw setGoreLvL realistic");
+                        check(result.get()==0,"Non-operator changed level");
+                        execute(s,"nsfw setGoreLvL low",true);
+                    });
+                    context.waitFor(c->setting().equals("LOW"));
+                }
+                server.waitFor(s->s.getPlayerList().getPlayers().isEmpty());
+            }
+            try(var connection=server.connect()){
             context.waitFor(c -> c.player != null && c.gui.screen() == null && ClientMedicalState.received());
             server.waitFor(s -> player(s).connection.hasClientLoaded());
+            if(both){
+                context.waitFor(c->setting().equals("LOW"));
+                server.runOnServer(s->execute(s,"nsfw setGoreLvL medium",true));
+                context.waitFor(c->setting().equals("MEDIUM"));
+            }
             server.runOnServer(s -> {
                 var p = player(s);
                 p.setGameMode(GameType.SURVIVAL);
@@ -177,9 +197,10 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 context.waitTicks(14);
                 context.takeScreenshot("death-break");
             }
+            }
             System.out.println("INSTALLATION_PASS profile=" + profile + " commands, permissions, HUD and recovery");
         }
-    
+
         if(both)singleplayer(context);
     }
 
@@ -206,6 +227,8 @@ public final class InstallationGameTest implements FabricClientGameTest {
             server.runCommand("tp @a 0.5 179 0.5 0 22");
             context.waitFor(c->c.player.getY()>120&&c.player.fallDistance>=14);
             context.takeScreenshot("hard-fall");
+            context.waitTicks(6);
+            context.takeScreenshot("hard-turn");
             server.runOnServer(s->{
                 var p=player(s);
                 check(RagWorld.live(p)==null,"Hard took full control");
@@ -217,6 +240,8 @@ public final class InstallationGameTest implements FabricClientGameTest {
             server.runCommand("tp @a 0.5 205 0.5 0 12");
             context.waitFor(c->RagWorld.live(c.player)!=null,100);
             context.takeScreenshot("real-fall");
+            context.waitTicks(6);
+            context.takeScreenshot("real-turn");
             context.runOnClient(c->c.options.setCameraType(CameraType.FIRST_PERSON));
             context.waitTicks(3);
             context.takeScreenshot("real-head");
@@ -228,6 +253,24 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 p.setGameMode(GameType.CREATIVE);
             });
             context.waitTicks(8);
+            server.runOnServer(s->{
+                var p=player(s);
+                p.setGameMode(GameType.SURVIVAL);
+                ServerMedicalSystem.healFully(p);
+                io.github.safedecimal.decayingaftermath.blooda.Blooda.hurt(p,p.damageSources().explosion(null,null),18);
+                var rag=RagWorld.live(p);
+                check(rag!=null&&rag.segments().stream().filter(seg->seg.parent()<0).count()==2,"Spine did not separate");
+            });
+            context.runOnClient(c->c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            context.waitTicks(15);
+            context.takeScreenshot("segments");
+            server.runOnServer(s->{
+                var p=player(s);
+                check(RagWorld.live(p)!=null&&!ServerMedicalSystem.canAct(p),"Separation lost after tick");
+                ServerMedicalSystem.healFully(p);
+            });
+            context.runOnClient(c->c.options.setCameraType(CameraType.FIRST_PERSON));
+            context.waitTicks(5);
         }
         try(var reopened=saved.open()){
             context.waitFor(c->c.player!=null&&c.gui.screen()==null&&setting().equals("REALISTIC"),400);

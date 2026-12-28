@@ -51,6 +51,13 @@ public final class FallView {
             }
         });
     }
+    public static net.minecraft.world.phys.Vec2 control(net.minecraft.world.phys.Vec2 input){
+        var player=Minecraft.getInstance().player;
+        if(player==null||!GoreClient.level.detailed()||player.onGround()||player.isFallFlying())return input;
+        var sample=samples.get(player.getId());
+        if(sample==null)return input;
+        return sample.packet.extra()==1?net.minecraft.world.phys.Vec2.ZERO:input.scale(1-.14f*sample.packet.value());
+    }
     public static void camera(Quaternionf rotation,float partial){
         var mc=Minecraft.getInstance();
         if(mc.player==null||mc.getCameraEntity()!=mc.player||!mc.options.getCameraType().isFirstPerson()

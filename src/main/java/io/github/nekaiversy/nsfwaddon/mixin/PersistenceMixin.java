@@ -10,6 +10,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value=ServerMedicalSystem.class,remap=false)
 abstract class PersistenceMixin {
+    @Inject(method="resetFully",at=@At("HEAD"))
+    private static void nsfwaddon$reset(ServerPlayer p,boolean announce,CallbackInfo ci){Tissues.reset(p);}
     @Inject(method="save",at=@At("TAIL"))
     private static void nsfwaddon$save(ServerPlayer p,ValueOutput output,CallbackInfo ci){
         output.putIntArray("nsfwaddon_tissue_v1",Tissues.of(ServerMedicalSystem.get(p)).save());

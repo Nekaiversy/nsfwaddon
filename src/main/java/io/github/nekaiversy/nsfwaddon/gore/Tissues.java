@@ -56,7 +56,7 @@ public final class Tissues {
         if(full&&remaining>0){
             if(RagWorld.live(p)==null)RagWorld.fall(p);
             split(RagWorld.live(p));
-            if(--remaining==0){model.kill();return;}
+            if(--remaining==0){severed.add(p);model.kill();return;}
         }
         if(p.tickCount%20!=0)return;
         var b=model.snapshot();
@@ -107,10 +107,12 @@ public final class Tissues {
                 split(RagWorld.live(p));
             }
         }else if(damage<16)return;
-        severed.add(e);
+        if(!(e instanceof ServerPlayer))severed.add(e);
+        else if(ServerMedicalSystem.get((ServerPlayer)e).mode()==BodySnapshot.Mode.DEAD)severed.add(e);
         for(var body:RagWorld.bodies(level))if(body.dead()&&body.appearance().entity()==e.getId()
                 &&body.owner().equals(e.getUUID()))split(body);
     }
+    public static void reset(ServerPlayer player){severed.remove(player);Totems.clear(player);}
     public static void death(LivingEntity e,RagBody body){
         if(severed.remove(e)||e instanceof ServerPlayer p&&terminal(p))split(body);
     }

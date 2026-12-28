@@ -49,6 +49,8 @@ abstract class BodyMixin implements BodyAccess {
         dyingTicks=-1;
         voluntarySleeping=lastStandingRecovery=false;
         bpm=85;
+        var organs=survival.organs();
+        if(organs.health(OrganType.HEART)<.15f)organs.setHealth(OrganType.HEART,.15f);
         reconcileBlood();
         survival.mental().onNearDeath(.25f);
     }

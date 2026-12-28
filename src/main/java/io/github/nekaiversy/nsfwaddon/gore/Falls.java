@@ -40,7 +40,10 @@ public final class Falls {
             return;
         }
         var f=states.computeIfAbsent(p,Falls::new);
-        if(rag!=null){f.contact=lowest(rag.segments());return;}
+        if(rag!=null){
+            if(difficulty!=GoreLevel.REALISTIC){f.stop(p);return;}
+            f.contact=lowest(rag.segments());return;
+        }
         var delta=p.position().subtract(f.last);
         if(delta.lengthSqr()>36){f.stop(p);return;}
         f.last=p.position();
