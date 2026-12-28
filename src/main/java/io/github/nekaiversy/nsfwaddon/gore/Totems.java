@@ -33,7 +33,7 @@ public final class Totems {
             if(level==GoreLevel.HARD){
                 ((BodyAccess)(Object)body).nsfwaddon$rescue();
                 p.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(used.getItem()));
-                net.minecraft.advancements.CriteriaTriggers.USED_TOTEM.trigger(p,used);
+                net.minecraft.advancements.triggers.CriteriaTriggers.USED_TOTEM.trigger(p,used);
                 p.level().broadcastEntityEvent(p,(byte)35);
                 ServerMedicalSystem.syncNow(p);
                 return true;
