@@ -3,6 +3,7 @@ package io.github.nekaiversy.nsfwaddon.server;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import io.github.nekaiversy.nsfwaddon.network.SelfHarmNetwork;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.PermissionCheck;
@@ -21,10 +22,11 @@ public final class AddonCommands {
             }));
 
             // Brigadier merges the new child into both existing command roots.
-            var gamemaster = Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
+            var gamemaster = Commands.<CommandSourceStack>hasPermission(
+                    new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
             for (String root : new String[]{"abjection", "aftermath"}) {
                 dispatcher.register(Commands.literal(root).then(Commands.literal("self_harm")
-                        .requires(gamemaster::test).executes(context -> {
+                        .requires(gamemaster).executes(context -> {
                             var source = context.getSource();
                             if (!gamemaster.test(source)) {
                                 throw new SimpleCommandExceptionType(Component.translatable("commands.generic.permission")).create();
