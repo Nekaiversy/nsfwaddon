@@ -24,7 +24,7 @@ public final class AddonCommands {
             var gamemaster = Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
             for (String root : new String[]{"abjection", "aftermath"}) {
                 dispatcher.register(Commands.literal(root).then(Commands.literal("self_harm")
-                        .requires(gamemaster).executes(context -> {
+                        .requires(gamemaster::test).executes(context -> {
                             var source = context.getSource();
                             if (!gamemaster.test(source)) {
                                 throw new SimpleCommandExceptionType(Component.translatable("commands.generic.permission")).create();
