@@ -9,6 +9,7 @@
       "io.github.nekaiversy.installation.InstallationGameTest"
     ]
   },
+  "mixins": ["installation.mixins.json"],
   "depends": {
     "fabric-client-gametest-api-v1": "*"
   }

@@ -11,6 +11,8 @@ import org.spongepowered.asm.mixin.*;
 abstract class RagBodyMixin implements SplitBody {
     @Shadow @Mutable @Final private RagPhysics physics;
     @Shadow private RagBody.Appearance look;
+    @Shadow private boolean manual;
+    @Override public void nsfwaddon$automatic(){manual=false;}
     @Shadow abstract void updateAppearance(RagBody.Appearance next);
     @Unique private boolean nsfwaddon$divided;
     @Override public void nsfwaddon$split(){

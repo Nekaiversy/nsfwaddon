@@ -71,14 +71,26 @@ public final class Falls {
             if(RagWorld.fall(p)>0){
                 var body=RagWorld.live(p);
                 f.locked=true;
-                Vec3 impulse=new Vec3(-Math.sin(f.axis),0,Math.cos(f.axis)).scale(.14+f.speed*.9);
-                for(var s:body.segments()){
-                    if(s.name().equals("head"))body.physics().impulse(s.center(),impulse);
-                    if(s.name().endsWith("_foot"))body.physics().impulse(s.center(),impulse.scale(-.5));
-                }
+                // This is not a player-requested prone pose. Let Abjection check support,
+                // headroom and injuries before it returns control after landing.
+                ((SplitBody)(Object)body).nsfwaddon$automatic();
+                launch(body,f.axis,f.speed);
             }else p.setDeltaMovement(velocity);
         }
         f.send(p);
+    }
+    private static void launch(RagBody body,float axis,float speed){
+        // Tangential velocities around the skeleton centroid. The solver shares 30%
+        // of each impulse with every other bone, so cancel the common translation.
+        var parts=body.segments();
+        Vec3 center=Vec3.ZERO;
+        for(var part:parts)center=center.add(part.center());
+        center=center.scale(1.0/parts.size());
+        var omega=new Vec3(Math.cos(axis),0,Math.sin(axis)).scale(Math.min(.38,.155+speed)/.7);
+        for(var part:parts){
+            var velocity=omega.cross(part.center().subtract(center));
+            body.physics().impulse(part.center(),velocity);
+        }
     }
     private void send(ServerPlayer p){
         var packet=new GoreEvent(GoreEvent.FALL,p.getId(),stage,locked?1:0,angle,axis,arms);

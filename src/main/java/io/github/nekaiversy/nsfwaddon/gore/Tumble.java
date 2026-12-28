@@ -10,8 +10,8 @@ public final class Tumble {
     private Tumble(){}
     public static float angularSpeed(int stage,double speed,double lean,double impairment){
         double inertia=stage<3?1.35:.86;
-        double momentum=.08+.32*Math.min(.6,speed)+.04*Math.abs(lean)+.05*impairment;
-        return (float)Math.min(.39,momentum*(stage==1?.32:stage==2?.86:1.38)/inertia);
+        double momentum=.15+.30*Math.min(.6,speed)+.065*Math.abs(lean)+.05*impairment;
+        return (float)Math.min(.39,momentum*(stage==1?.48:stage==2?1.04:1.46)/inertia);
     }
     public static List<Segment> pose(List<Segment> parts,float turn,float axis,float spread){
         if(parts.isEmpty())return parts;

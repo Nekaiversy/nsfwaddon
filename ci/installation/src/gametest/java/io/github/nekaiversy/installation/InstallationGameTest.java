@@ -237,6 +237,8 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 execute(s,"nsfw setGoreLvL realistic",false);
             });
             context.waitTicks(12);
+            // Isolate motor recovery from incapacitating injuries without using creative flight.
+            server.runOnServer(s->player(s).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE).setBaseValue(128));
             server.runCommand("tp @a 0.5 205 0.5 0 12");
             context.waitFor(c->RagWorld.live(c.player)!=null,100);
             context.takeScreenshot("real-fall");
@@ -248,8 +250,34 @@ public final class InstallationGameTest implements FabricClientGameTest {
             server.runOnServer(s->{
                 var p=player(s);
                 check(!ServerMedicalSystem.canAct(p),"Realistic actions not locked");
+            });
+            context.runOnClient(c->c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            context.waitTicks(12);
+            context.takeScreenshot("real-tumble");
+            context.waitFor(c->c.player.getY()<118,160);
+            context.takeScreenshot("real-landing");
+            context.waitTicks(30);
+            server.runOnServer(s->{
+                var p=player(s);
+                var rag=RagWorld.live(p);
+                System.out.println("LANDING y="+p.getY()+" mode="+ServerMedicalSystem.get(p).mode()
+                        +" rag="+(rag!=null)+" canAct="+ServerMedicalSystem.canAct(p));
+                check(rag==null&&ServerMedicalSystem.canAct(p),"Healthy player unable to stand after landing");
+                p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE).setBaseValue(3);
+                execute(s,"nsfw setGoreLvL hard",false);
+                LandingProbe.calls.set(0);
+            });
+            context.takeScreenshot("recovered");
+            server.runCommand("tp @a 0.5 125 0.5 0 12");
+            context.waitFor(c->c.player.getY()>120);
+            context.waitFor(c->c.player.onGround()&&c.player.getY()<117);
+            context.waitTicks(6);
+            server.runOnServer(s->{
+                var p=player(s);
+                check(LandingProbe.calls.get()==1,"Expected one medical impact, got "+LandingProbe.calls.get());
+                System.out.println("IMPACT_PASS medicalHits="+LandingProbe.calls.get());
+                execute(s,"nsfw setGoreLvL realistic",false);
                 ServerMedicalSystem.healFully(p);
-                p.teleportTo(.5,116,.5);
                 p.setGameMode(GameType.CREATIVE);
             });
             context.waitTicks(8);
