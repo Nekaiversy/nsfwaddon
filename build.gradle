@@ -11,10 +11,9 @@ plugins {
 group = 'io.github.nekaiversy'
 version = providers.fileContents(layout.projectDirectory.file('VERSION')).asText.get().trim()
 
-// The pinned development build is an external dependency. Never bundle Abjection.
-def revision = abjection_commit
-def filename = "abjection-${abjection_version}-raiver-${revision.take(12)}.jar"
-def address = "https://github.com/Nekaiversy/abjection/releases/download/raiver/v${abjection_version}-${revision}/${filename}"
+// Verified upstream release. Never bundle the parent mod.
+def filename = "abjection-${abjection_version}.jar"
+def address = "https://github.com/Nekaiversy/abjection/releases/download/v${abjection_version}/${filename}"
 def checksum = abjection_sha256
 def dependencyFile = layout.buildDirectory.file("dependencies/${filename}")
 def fetchAbjection = tasks.register('fetchAbjection') {
@@ -69,4 +68,9 @@ jar {
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
 }
