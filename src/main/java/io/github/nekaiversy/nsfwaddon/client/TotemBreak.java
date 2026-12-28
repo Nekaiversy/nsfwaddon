@@ -15,7 +15,7 @@ import java.util.*;
 
 public final class TotemBreak {
     private TotemBreak(){}
-    private static final ItemStack TOTEM=new ItemStack(Items.TOTEM_OF_UNDYING);
+    private static ItemStack icon;
     private static final List<Break> observers=new ArrayList<>();
     private record Break(GoreEvent event,long at){}
     private static int age=-1;
@@ -70,7 +70,8 @@ public final class TotemBreak {
             g.pose().translate(x+shake,y+(1-a)*r*.4f);
             g.pose().rotate((float)Math.sin(t*16)*.13f);
             g.pose().scale(Math.max(.01f,zoom),Math.max(.01f,zoom));
-            g.item(TOTEM,-8,-8);
+            if(icon==null)icon=new ItemStack(Items.TOTEM_OF_UNDYING);
+            g.item(icon,-8,-8);
             if(t>=.45f){
                 g.nextStratum();
                 for(int i=-6;i<=5;i++){
@@ -89,10 +90,10 @@ public final class TotemBreak {
                 float px=x+dx*dist,py=y+dy*dist+r*(2.6f*f*f-.35f*f);
                 int type=i%5==0?2:i%2;
                 if(shards[type]==null)shards[type]=Minigame3dRenderer.buildSingleBoxModel(
-                        type*12,0,type*12,0,4,5,2,0,0);
+                        type*12,0,type*12,0,4,5,2,20.28f,0);
                 if(size>1)Minigame3dRenderer.renderSkinBox(g,shards[type],
                         Identifier.fromNamespaceAndPath("nsfwaddon","textures/effect/fragments.png"),
-                        px-size,py-size,px+size,py+size,size*3,dx*360*f,dy*540*f,0);
+                        px-size,py-size,px+size,py+size,size*3,dx*360*f,dy*540*f,-1f/3);
             }
         }
         g.pose().popMatrix();

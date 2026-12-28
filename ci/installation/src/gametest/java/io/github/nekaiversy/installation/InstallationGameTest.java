@@ -125,6 +125,15 @@ public final class InstallationGameTest implements FabricClientGameTest {
                     context.waitTicks(3);
                 }
                 server.runOnServer(s -> {
+                    execute(s,"nsfw setGoreLvL realistic",true);
+                });
+                for(float phase:new float[]{-1,-2,.2f,.46f,.5f,.67f,.82f}){
+                    context.runOnClient(c->c.gui.setScreen(new Scene(phase)));
+                    context.waitTicks(3);
+                    context.takeScreenshot("scene"+Math.round(phase*100));
+                }
+                context.runOnClient(c->c.gui.setScreen(null));
+                server.runOnServer(s -> {
                     execute(s,"nsfw setGoreLvL hard",true);
                     var p=player(s);
                     var model=ServerMedicalSystem.get(p);
