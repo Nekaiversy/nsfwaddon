@@ -7,6 +7,9 @@ import io.github.safedecimal.decayingaftermath.medical.BodyPart;
 import io.github.safedecimal.decayingaftermath.medical.BodySnapshot;
 import io.github.safedecimal.decayingaftermath.server.ServerMedicalSystem;
 import java.util.Properties;
+import io.github.safedecimal.decayingaftermath.ragdola.RagWorld;
+import net.minecraft.client.CameraType;
+import net.minecraft.world.InteractionHand;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -157,7 +160,78 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 });
                 context.waitTicks(55);
             }
+            if(both){
+                server.runOnServer(s->{
+                    execute(s,"nsfw setGoreLvL realistic",true);
+                    var p=player(s);
+                    p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.TOTEM_OF_UNDYING));
+                    p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.TOTEM_OF_UNDYING));
+                    var m=ServerMedicalSystem.get(p);
+                    ServerMedicalSystem.applyDamage(p,p.damageSources().fall(),2000);
+                    check(m.mode()==BodySnapshot.Mode.DEAD,"False totem cancelled death");
+                    check(p.getMainHandItem().isEmpty()&&p.getOffhandItem().is(Items.TOTEM_OF_UNDYING),"Wrong totem count");
+                    check(!p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION),"False buff");
+                });
+                context.waitTicks(10);
+                context.takeScreenshot("death-totem");
+                context.waitTicks(14);
+                context.takeScreenshot("death-break");
+            }
             System.out.println("INSTALLATION_PASS profile=" + profile + " commands, permissions, HUD and recovery");
+        }
+    
+        if(both)singleplayer(context);
+    }
+
+    private static String setting(){
+        try {
+            return Class.forName("io.github.nekaiversy.nsfwaddon.client.GoreClient").getField("level").get(null).toString();
+        }catch(ReflectiveOperationException e){throw new AssertionError(e);}
+    }
+
+    private static void singleplayer(ClientGameTestContext context){
+        net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave saved;
+        try(var world=context.worldBuilder().create()){
+            saved=world.getWorldSave();
+            var server=world.getServer();
+            context.waitFor(c->c.player!=null&&c.gui.screen()==null&&ClientMedicalState.received());
+            check(setting().equals("MEDIUM"),"World setting leaked");
+            server.runOnServer(s->execute(s,"nsfw setGoreLvL hard",false));
+            context.waitFor(c->setting().equals("HARD"));
+            server.runCommand("fill -8 115 -8 8 115 8 minecraft:stone");
+            server.runCommand("tp @a 0.5 116 0.5 0 26");
+            server.runCommand("gamemode survival @a");
+            context.waitFor(c->c.player.onGround()&&Math.abs(c.player.getY()-116)<.2);
+            context.runOnClient(c->{c.gui.toastManager().clear();c.options.setCameraType(CameraType.THIRD_PERSON_BACK);});
+            server.runCommand("tp @a 0.5 179 0.5 0 22");
+            context.waitFor(c->c.player.getY()>120&&c.player.fallDistance>=14);
+            context.takeScreenshot("hard-fall");
+            server.runOnServer(s->{
+                var p=player(s);
+                check(RagWorld.live(p)==null,"Hard took full control");
+                p.teleportTo(.5,116,.5);
+                ServerMedicalSystem.healFully(p);
+                execute(s,"nsfw setGoreLvL realistic",false);
+            });
+            context.waitTicks(12);
+            server.runCommand("tp @a 0.5 205 0.5 0 12");
+            context.waitFor(c->RagWorld.live(c.player)!=null,100);
+            context.takeScreenshot("real-fall");
+            context.runOnClient(c->c.options.setCameraType(CameraType.FIRST_PERSON));
+            context.waitTicks(3);
+            context.takeScreenshot("real-head");
+            server.runOnServer(s->{
+                var p=player(s);
+                check(!ServerMedicalSystem.canAct(p),"Realistic actions not locked");
+                ServerMedicalSystem.healFully(p);
+                p.teleportTo(.5,116,.5);
+                p.setGameMode(GameType.CREATIVE);
+            });
+            context.waitTicks(8);
+        }
+        try(var reopened=saved.open()){
+            context.waitFor(c->c.player!=null&&c.gui.screen()==null&&setting().equals("REALISTIC"),400);
+            System.out.println("GORE_WORLD_PASS owner, isolation, flight, save/reload");
         }
     }
 }

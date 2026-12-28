@@ -45,4 +45,23 @@ with ZipFile(base) as core, ZipFile(addon) as extra:
             key = sound if isinstance(sound, str) else sound["name"]
             assert key == "nsfwaddon:" + name
             assert extra.read(f"assets/nsfwaddon/sounds/{name}.ogg")[:4] == b"OggS"
+    from base64 import b64decode
+    config = json.loads(extra.read("nsfwaddon.mixins.json"))
+    assert info["mixins"] == ["nsfwaddon.mixins.json"]
+    prefix = config["package"].replace(".", "/") + "/"
+    for side in ("mixins", "client"):
+        for mixin in config[side]:
+            data = extra.read(prefix + mixin + ".class")
+            assert b"org/spongepowered/asm/mixin/Mixin" in data
+            if side == "mixins":
+                assert b"net/minecraft/client/" not in data
+    models = [k for k in extra.namelist() if k.endswith(".bbmodel")]
+    assert len(models) == 10
+    for k in models:
+        model = json.loads(extra.read(k))
+        assert model["outliner"] == [box["uuid"] for box in model["elements"]]
+        assert model["elements"] and all(all(x < y for x, y in zip(c["from"], c["to"])) for c in model["elements"])
+        assert b64decode(model["textures"][0]["source"].split(",")[1]) == extra.read(
+            "assets/nsfwaddon/textures/organs/" + model["name"] + ".png")
+    assert extra.read("assets/nsfwaddon/textures/effect/fragments.png").startswith(b"\x89PNG")
     print(f"PACKAGE_PASS addon={version} base={parent['version']} translations={len(lang[0])} sounds={len(sounds)}")
