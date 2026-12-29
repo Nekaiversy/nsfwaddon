@@ -297,6 +297,14 @@ public final class InstallationGameTest implements FabricClientGameTest {
             context.runOnClient(c->c.options.setCameraType(CameraType.FIRST_PERSON));
             context.waitTicks(3);
             context.takeScreenshot("real-head");
+            context.runOnClient(c->{
+                var camera=c.gameRenderer.mainCamera();
+                var up=new org.joml.Vector3f(0,1,0).rotate(camera.rotation());
+                var forward=new org.joml.Vector3f(0,0,-1).rotate(camera.rotation());
+                check(up.dot(camera.upVector())>.999f && forward.dot(camera.forwardVector())>.999f,
+                        "Camera axes disagree with the rendered head");
+                System.out.println("CAMERA_PASS up="+up+" forward="+forward);
+            });
             server.runOnServer(s->{
                 var p=player(s);
                 check(!ServerMedicalSystem.canAct(p),"Realistic actions not locked");

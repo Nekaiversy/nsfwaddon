@@ -87,21 +87,22 @@ public final class FallView {
         if(sample==null)return input;
         return sample.packet.extra()==1?net.minecraft.world.phys.Vec2.ZERO:input.scale(1-.14f*sample.packet.value());
     }
-    public static void camera(Quaternionf rotation,float partial){
+    public static boolean camera(Quaternionf rotation,float partial){
         var mc=Minecraft.getInstance();
         if(mc.player==null||mc.getCameraEntity()!=mc.player||!mc.options.getCameraType().isFirstPerson()
-                ||AftermathClient.directing()||!GoreClient.level.detailed())return;
+                ||AftermathClient.directing()||!GoreClient.level.detailed())return false;
         var s=samples.get(mc.player.getId());
-        if(s==null)return;
+        if(s==null)return false;
         var body=RagWorld.live(mc.player);
         if(s.packet.extra()==1&&body!=null){
             for(var seg:body.renderPose(mc.level.getGameTime(),partial)){
-                if(seg.name().equals("head")){rotation.set(seg.rotation()).rotateY((float)Math.PI);return;}
+                if(seg.name().equals("head")){rotation.set(seg.rotation()).rotateY((float)Math.PI);return true;}
             }
         }
         float angle=s.turn(partial);
         if(GoreClient.level==GoreLevel.HARD){
             rotation.rotateZ(.349f*(float)Math.sin(angle)).rotateX(.12f*(float)Math.sin(angle*1.4));
         }else rotation.premul(new Quaternionf().rotationAxis(angle,(float)Math.cos(s.packet.y()),0,(float)Math.sin(s.packet.y())));
+        return true;
     }
 }
