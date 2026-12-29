@@ -86,8 +86,11 @@ public final class TotemBreak {
                 double angle=i*2.39996;
                 float dx=(float)Math.cos(angle),dy=(float)Math.sin(angle);
                 float size=r*(.13f+(i%4)*.027f)*(1-f*f);
-                float dist=r*(.17f+.09f*dy+f*(.34f+((i*17)%23)*.084f));
-                float px=x+dx*dist,py=y+dy*dist+r*(2.6f*f*f-(.1f+i%4*.18f)*f);
+                // Scatter from the head, wings and base of the icon, then accelerate downwards.
+                float u=((i*7)%11-5)*.063f,v=((i*13)%23-11)*.036f;
+                if(v<-.12f || v>.12f)u*=.52f;
+                float dist=r*f*(.34f+((i*17)%23)*.084f);
+                float px=x+u*r+dx*dist,py=y+v*r+dy*dist+r*(2.6f*f*f-(.1f+i%4*.18f)*f);
                 int type=i%5==0?2:i%2;
                 if(shards[type]==null)shards[type]=Minigame3dRenderer.buildSingleBoxModel(
                         type*12,0,type*12,0,4,5,2,20.28f,0);

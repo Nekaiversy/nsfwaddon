@@ -46,10 +46,16 @@ public final class Tumble {
         return posed;
     }
     public static List<FallTrauma.Hit> redirect(List<FallTrauma.Hit> hits,BodyPart contact){
-        if(contact==null||contact.isLeg()||hits.isEmpty())return hits;
+        if(contact==null||hits.isEmpty()||hits.stream().noneMatch(h->h.part()==contact))return hits;
         float total=0;
         for(var hit:hits)total+=hit.amount();
         float amount=total;
+        // Feet-first landings keep the leg budget. Bias it towards the foot that touched first.
+        if(contact.isLeg()){
+            float legs=(float)hits.stream().filter(h->h.part().isLeg()).mapToDouble(FallTrauma.Hit::amount).sum();
+            return hits.stream().map(h->!h.part().isLeg()?h:
+                    new FallTrauma.Hit(h.part(),legs*(h.part()==contact?.68f:.32f),h.kind())).toList();
+        }
         return hits.stream().map(h->new FallTrauma.Hit(h.part(),h.amount()*.56f+
                 (h.part()==contact?amount*.44f:0),h.part()==contact&&amount>8?DamageKind.FALL_IMPACT:h.kind())).toList();
     }

@@ -18,6 +18,7 @@ final class Scene extends Screen {
             g.pose().translate(width/2f-110*scale,height/2f-61*scale);
             g.pose().scale(scale,scale);
             var body=ClientMedicalState.snapshot();
+            if(phase==-5)body=body.withCardiacTicks(-100);
             for(var part:new BodyPart[]{BodyPart.HEAD,BodyPart.TORSO})
                 MedicalOrganOverlay.extract(g,body,phase==-1?97:123,68,part,false);
             g.pose().popMatrix();

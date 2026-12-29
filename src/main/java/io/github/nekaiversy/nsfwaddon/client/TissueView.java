@@ -13,15 +13,18 @@ import java.util.*;
 public final class TissueView {
     private static final Map<Integer,GoreEvent> living=new HashMap<>();
     private static final Map<RagBody,Long> firstSeen=new WeakHashMap<>();
-    static void receive(GoreEvent e){living.put(e.subject(),e);}
+    static void receive(GoreEvent e){
+        if(e.value()==0&&e.extra()==0)living.remove(e.subject());
+        else living.put(e.subject(),e);
+    }
     static void clear(){living.clear();firstSeen.clear();}
     static void register(){
         LevelExtractionEvents.END_EXTRACTION.register(ctx->{
             var mc=Minecraft.getInstance();
-            if(mc.level==null||GoreClient.level!=GoreLevel.REALISTIC)return;
+            if(mc.level==null||!GoreClient.level.detailed())return;
             long now=mc.level.getGameTime();
             if(now%100==0)living.keySet().removeIf(id->mc.level.getEntity(id)==null);
-            if(RagWorld.bodies(mc.level).isEmpty())return;
+            if(GoreClient.level!=GoreLevel.REALISTIC||RagWorld.bodies(mc.level).isEmpty())return;
             var corpses=new IdentityHashMap<RagBody.Appearance,RagBody>();
             for(var b:RagWorld.bodies(mc.level))if(b.dead())corpses.put(b.appearance(),b);
             for(var state:ctx.levelState().entityRenderStates){

@@ -2,6 +2,6 @@
   "required": true,
   "package": "io.github.nekaiversy.installation.probe",
   "compatibilityLevel": "JAVA_25",
-  "client": ["ImpactCounter"],
+  "client": ["ImpactCounter","PulseClock","PhysicsProbe","RenderProbe","PacketProbe"],
   "injectors": { "defaultRequire": 1 }
 }

@@ -115,7 +115,14 @@ public final class Tissues {
         for(var body:RagWorld.bodies(level))if(body.dead()&&body.appearance().entity()==e.getId()
                 &&body.owner().equals(e.getUUID()))split(body);
     }
-    public static void reset(ServerPlayer player){severed.remove(player);Totems.clear(player);}
+    public static void reset(ServerPlayer player){
+        severed.remove(player);
+        Totems.clear(player);
+        active.remove(ServerMedicalSystem.get(player));
+        var clear=new GoreEvent(GoreEvent.TISSUE,player.getId(),0,0,0,0,0);
+        clear.send(player);
+        for(var watcher:PlayerLookup.tracking(player))if(watcher!=player)clear.send(watcher);
+    }
     public static void death(LivingEntity e,RagBody body){
         if(severed.remove(e)||e instanceof ServerPlayer p&&terminal(p))split(body);
     }

@@ -11,8 +11,17 @@ class TumbleTest {
             for(var part:BodyPart.values()){
                 var hits=Tumble.redirect(original,part);
                 assertEquals(amount,hits.stream().mapToDouble(FallTrauma.Hit::amount).sum(),.0001);
-                if(part.isLeg())assertSame(original,hits);
+                if(amount>0) assertEquals(part,hits.stream().max(java.util.Comparator.comparingDouble(FallTrauma.Hit::amount))
+                        .orElseThrow().part());
             }
+        }
+    }
+    @Test void heightMatrix(){
+        int[] heights={3,6,8,12,16,25,50,100};
+        int[] hard={0,0,1,1,2,3,4,4},real={0,1,1,2,3,3,4,5};
+        for(int i=0;i<heights.length;i++){
+            assertEquals(hard[i],GoreLevel.HARD.stage(heights[i],48));
+            assertEquals(real[i],GoreLevel.REALISTIC.stage(heights[i],48));
         }
     }
     @Test void angularMomentumAndCap(){

@@ -152,12 +152,31 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 server.runOnServer(s -> {
                     execute(s,"nsfw setGoreLvL realistic",true);
                 });
-                for(float phase:new float[]{-1,-2,.2f,.46f,.5f,.67f,.82f}){
-                    context.runOnClient(c->c.gui.setScreen(new Scene(phase)));
+                for(float phase:new float[]{-1,-2,-3,-4,-5,.2f,.46f,.5f,.67f,.82f}){
+                    context.runOnClient(c->{
+                        LandingProbe.phase=phase==-3?.82:phase<=-4?.32:-1;
+                        c.gui.setScreen(new Scene(phase));
+                    });
                     context.waitTicks(3);
                     context.takeScreenshot("scene"+Math.round(phase*100));
                 }
                 context.runOnClient(c->c.gui.setScreen(null));
+                for(String standard:new String[]{"low","medium"}){
+                    server.runOnServer(s->{
+                        execute(s,"nsfw setGoreLvL "+standard,true);
+                        var p=player(s);
+                        p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Items.TOTEM_OF_UNDYING));
+                        ServerMedicalSystem.get(p).kill();
+                    });
+                    context.waitTicks(3);
+                    server.runOnServer(s->{
+                        var p=player(s);
+                        check(p.getOffhandItem().isEmpty()&&ServerMedicalSystem.get(p).mode()!=BodySnapshot.Mode.DEAD,
+                                "Normal totem failed: "+standard);
+                        check(p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION),"Missing normal regeneration");
+                        ServerMedicalSystem.healFully(p);
+                    });
+                }
                 server.runOnServer(s -> {
                     execute(s,"nsfw setGoreLvL hard",true);
                     var p=player(s);
@@ -166,6 +185,8 @@ public final class InstallationGameTest implements FabricClientGameTest {
                     model.adminSetFracture(BodyPart.RIGHT_ARM,true);
                     p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,new ItemStack(Items.TOTEM_OF_UNDYING));
                     model.kill();
+                    model.adminSetVitals(.05f,.08f,.01f,.2f);
+                    model.adminSetPart(BodyPart.TORSO,"integrity",.02f);
                 });
                 context.waitTicks(2);
                 server.runOnServer(s -> {
@@ -174,11 +195,16 @@ public final class InstallationGameTest implements FabricClientGameTest {
                     check(p.getOffhandItem().isEmpty(),"Totem was not consumed");
                     check(body.mode()==BodySnapshot.Mode.UNCONSCIOUS,"Hard rescue failed "+body.mode());
                     check(body.part(BodyPart.RIGHT_ARM).fractured() && body.part(BodyPart.RIGHT_ARM).infection()>.3f,"Wounds were healed");
-                    check(!p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION),"Full regeneration was applied");
+                    check(body.blood()>.24f&&body.oxygen()>.28f&&body.energy()>.18f&&body.bpm()>0
+                            &&body.part(BodyPart.TORSO).integrity()>=.149f,"Rescue reserve missing");
+                    check(!p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION)
+                            &&!p.hasEffect(net.minecraft.world.effect.MobEffects.ABSORPTION)
+                            &&!p.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE),"Full buff was applied");
                     ServerMedicalSystem.healFully(p);
                     execute(s,"nsfw setGoreLvL medium",true);
                 });
                 context.waitTicks(55);
+                context.runOnClient(c->c.gui.toastManager().clear());
             }
             if(both){
                 server.runOnServer(s->{
@@ -301,6 +327,8 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 check(distance>.45,"Client still drawing a joined torso");
                 System.out.println("SPLIT_PASS clientRoots=2 distance="+distance);
             });
+            context.runOnClient(c->{c.player.setYRot(90);c.player.setXRot(27);});
+            context.waitTicks(3);
             context.takeScreenshot("segments");
             server.runOnServer(s->{
                 var p=player(s);
@@ -310,6 +338,34 @@ public final class InstallationGameTest implements FabricClientGameTest {
             context.runOnClient(c->c.options.setCameraType(CameraType.FIRST_PERSON));
             context.waitFor(c->RagWorld.live(c.player)==null,60);
             server.runOnServer(s->check(ServerMedicalSystem.canAct(player(s)),"Treatment did not restore control"));
+            server.runCommand("tp @a 0.5 116 -6.5 0 -44");
+            context.waitTicks(8);
+            var herd=new java.util.ArrayList<net.minecraft.world.entity.Mob>();
+            server.runOnServer(s->{
+                var level=player(s).level();
+                LandingProbe.measure=true;
+                for(int i=0;i<12;i++){
+                    var cow=net.minecraft.world.entity.EntityType.COW.create(level,net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    cow.setNoAi(true);
+                    cow.setPos((i%4)*2.5-3.5,145,(i/4)*2.5+1);
+                    cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE).setBaseValue(100);
+                    check(level.addFreshEntity(cow),"Could not add herd");
+                    herd.add(cow);
+                }
+            });
+            context.waitFor(c->LandingProbe.draws.get()>0,100);
+            context.waitTicks(2);
+            context.takeScreenshot("mob-fall");
+            context.waitTicks(35);
+            server.runOnServer(s->{
+                LandingProbe.measure=false;
+                check(herd.stream().allMatch(m->m.isAlive()&&m.onGround()),"Herd did not land");
+                herd.forEach(net.minecraft.world.entity.Mob::discard);
+                check(LandingProbe.packets.get()>=24 && LandingProbe.steps.get()>0,"Missing packet or physics samples");
+                System.out.println("PERF_PASS herd=12 physicsSteps="+LandingProbe.steps+" physicsNs="+LandingProbe.physicsNs
+                        +" mobDraws="+LandingProbe.draws+" mobSubmitNs="+LandingProbe.submitNs
+                        +" gorePackets="+LandingProbe.packets+" payloadBytes="+LandingProbe.bytes);
+            });
         }
         try(var reopened=saved.open()){
             context.waitFor(c->c.player!=null&&c.gui.screen()==null&&setting().equals("REALISTIC"),400);

@@ -5,6 +5,11 @@ import io.github.safedecimal.decayingaftermath.anatomy.*;
 import io.github.safedecimal.decayingaftermath.ragdola.*;
 import io.github.safedecimal.decayingaftermath.client.AftermathClient;
 import io.github.safedecimal.decayingaftermath.compat.MedicalVisualPayload;
+import io.github.safedecimal.decayingaftermath.compat.ClientMedicalVisuals;
+import io.github.safedecimal.decayingaftermath.server.ServerBackpackSystem;
+import io.github.safedecimal.decayingaftermath.server.ServerBriefcases;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import java.util.*;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.minecraft.client.Minecraft;
@@ -26,6 +31,15 @@ public final class FallView {
         samples.put(e.subject(),new Sample(e,prev==null?0:(float)prev.packet.x(),mc.level.getGameTime()));
     }
     static void reset(){samples.clear();}
+    public static boolean turning(LivingEntity entity){
+        return GoreClient.level.detailed() && samples.containsKey(entity.getId())
+                && RagWorld.live(entity)==null;
+    }
+    public static List<Segment> pose(LivingEntity entity,List<Segment> rest,float partial){
+        var s=samples.get(entity.getId());
+        return s==null || !GoreClient.level.detailed()?rest:
+                Tumble.pose(rest,s.turn(partial),(float)s.packet.y(),(float)s.packet.z());
+    }
     static void register(){
         LevelExtractionEvents.END_EXTRACTION.register(ctx->{
             var mc=Minecraft.getInstance();
@@ -34,19 +48,34 @@ public final class FallView {
             long now=mc.level.getGameTime();
             samples.values().removeIf(s->now<s.tick||now-s.tick>(s.packet.extra()==1?300:12));
             float partial=ctx.deltaTracker().getGameTimeDeltaPartialTick(false);
+            var mobs=new HashMap<UUID,Mob>();
+            for(int id:samples.keySet())if(mc.level.getEntity(id) instanceof Mob mob && mob.isAlive())
+                mobs.put(mob.getUUID(),mob);
             for(var state:ctx.levelState().entityRenderStates){
+                if(!mobs.isEmpty() && state.getData(RagClient.DRAW)==null){
+                    var mob=mobs.get(state.getData(RagClient.IDENTITY));
+                    if(mob!=null){
+                        state.setData(RagClient.INJURED,pose(mob,Anatomy.rest(mob,partial),partial));
+                        continue;
+                    }
+                }
                 if(!(state instanceof AvatarRenderState avatar)||state.getData(RagClient.DRAW)!=null)continue;
                 var s=samples.get(avatar.id);
                 if(s==null||!(mc.level.getEntity(avatar.id) instanceof Player player)||RagWorld.live(player)!=null)continue;
                 var pose=Tumble.pose(Anatomy.rest(player,partial),s.turn(partial),(float)s.packet.y(),(float)s.packet.z());
                 var worn=new EnumMap<EquipmentSlot,ItemStack>(EquipmentSlot.class);
-                for(var slot:EquipmentSlot.values())if(!player.getItemBySlot(slot).isEmpty())
-                    worn.put(slot,player.getItemBySlot(slot).copy());
-                int mounts=0;
+                for(var slot:EquipmentSlot.values()){
+                    if(slot==EquipmentSlot.MAINHAND||slot==EquipmentSlot.OFFHAND)continue;
+                    var stack=player.getItemBySlot(slot);
+                    if(!stack.isEmpty())worn.put(slot,stack.copyWithCount(1));
+                }
+                var visual=ClientMedicalVisuals.forLiving(player);
+                int mounts=ServerBriefcases.worn(player)&7;
+                if(ServerBackpackSystem.hasBackpack(player))mounts|=8;
                 for(var layer:net.minecraft.world.entity.player.PlayerModelPart.values())
                     if(player.isModelPartShown(layer))mounts|=16<<layer.ordinal();
                 var look=new RagBody.Appearance(player.getUUID(),player.getId(),BuiltInRegistries.ENTITY_TYPE.getKey(player.getType()),
-                        false,true,mounts,MedicalVisualPayload.ZERO_FLAGS,worn,List.of());
+                        false,true,mounts,visual==null?MedicalVisualPayload.ZERO_FLAGS:visual.partFlags(),worn,List.of());
                 state.setData(RagClient.DRAW,new RagClient.Draw(pose,look,1,false));
             }
         });

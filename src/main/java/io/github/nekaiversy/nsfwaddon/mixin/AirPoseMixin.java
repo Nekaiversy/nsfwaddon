@@ -13,6 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class AirPoseMixin {
     @ModifyReturnValue(method="pose",at=@At("RETURN"))
     private static List<Segment> nsfwaddon$air(List<Segment> original,LivingEntity entity){
+        if(entity instanceof net.minecraft.world.entity.Mob mob && !mob.level().isClientSide())
+            return io.github.nekaiversy.nsfwaddon.gore.MobFalls.pose(mob,original);
         return entity instanceof ServerPlayer p?Falls.pose(p,original):original;
     }
 }

@@ -18,6 +18,7 @@ public final class Falls {
     private double peak;
     private int ticks,stage;
     private float angle,axis,arms,speed;
+    private boolean againstWall;
     private boolean locked;
     private BodyPart contact;
     private Falls(ServerPlayer p){
@@ -59,7 +60,10 @@ public final class Falls {
         f.stage=next;
         double limp=1-model.snapshot().part(BodyPart.TORSO).integrity();
         float target=Tumble.angularSpeed(next,delta.horizontalDistance(),p.getXRot()/90.,limp);
-        f.speed+=(target-f.speed)*.48f;
+        // A wall arrests the forward turn. Keep the reflected velocity as the body slides.
+        if(p.horizontalCollision&&!f.againstWall)f.speed*=-.65f;
+        f.againstWall=p.horizontalCollision;
+        f.speed+=((f.againstWall?0:target)-f.speed)*(f.againstWall?.12f:.48f);
         f.speed*=1-.011f*Math.min(4,Math.abs(delta.y));
         f.angle+=f.speed;
         f.arms=Math.min(1,f.arms+.23f)*(float)(1.06+.29*Math.sin(f.ticks*.52));
@@ -95,7 +99,7 @@ public final class Falls {
     private void send(ServerPlayer p){
         var packet=new GoreEvent(GoreEvent.FALL,p.getId(),stage,locked?1:0,angle,axis,arms);
         packet.send(p);
-        for(var observer:PlayerLookup.tracking(p))if(observer!=p)packet.send(observer);
+        for(var observer:PlayerLookup.tracking(p))if(observer!=p && (stage==0||!p.isInvisibleTo(observer)))packet.send(observer);
     }
     private void stop(ServerPlayer p){
         states.remove(p);
