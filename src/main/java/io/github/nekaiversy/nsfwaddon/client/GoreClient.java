@@ -13,7 +13,8 @@ public final class GoreClient {
         ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{level=GoreLevel.MEDIUM;admin=false;TotemBreak.reset(mc);FallView.reset();TissueView.clear();});
     }
     private static void receive(Minecraft mc,GoreEvent e){
-        if(e.kind()==GoreEvent.TISSUE)TissueView.receive(e);
+        if(e.kind()==GoreEvent.AGE)TissueView.age(mc,e);
+        else if(e.kind()==GoreEvent.TISSUE)TissueView.receive(e);
         else if(e.kind()==GoreEvent.FALL)FallView.receive(mc,e);
         else if(e.kind()==GoreEvent.BREAK)TotemBreak.start(mc,e); else if(e.kind()==GoreEvent.SYNC||e.kind()==GoreEvent.OPEN){
             if(e.value()<GoreLevel.HARD.ordinal()){FallView.reset();TissueView.clear();}

@@ -19,6 +19,10 @@ abstract class TraumaMixin {
     private static Impact nsfwaddon$local(Impact hit,LivingEntity entity,DamageSource source,float damage){
         Tissues.impact(entity,source,damage,hit);return hit;
     }
+    @Inject(method="severed",at=@At("HEAD"))
+    private static void nsfwaddon$fragment(LivingEntity entity,BodyPart part,Impact wound,RagBody body,float share,CallbackInfo ci){
+        Tissues.remember(entity,body);
+    }
     @Inject(method="death",at=@At("HEAD"))
     private static void nsfwaddon$dead(LivingEntity entity,RagBody body,CallbackInfo ci){Tissues.death(entity,body);}
     @Inject(method="cutCorpse",at=@At(value="INVOKE",

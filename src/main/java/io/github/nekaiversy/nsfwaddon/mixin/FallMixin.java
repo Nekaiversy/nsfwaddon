@@ -17,6 +17,16 @@ abstract class FallMixin {
     private static void nsfwaddon$prone(ServerPlayer p,org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci){
         if(Tissues.terminal(p))ci.cancel();
     }
+    // Attach age only to a full body frame, including when a spectator joins late.
+    @org.spongepowered.asm.mixin.injection.Inject(method="broadcast",at=@At(value="INVOKE",ordinal=0,
+            target="Lnet/fabricmc/fabric/api/networking/v1/ServerPlayNetworking;send(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/network/protocol/common/custom/CustomPacketPayload;)V",
+            shift=At.Shift.AFTER))
+    private void nsfwaddon$age(net.minecraft.server.level.ServerLevel level,
+            io.github.safedecimal.decayingaftermath.ragdola.RagBody body,long now,boolean near,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci,
+            @com.llamalad7.mixinextras.sugar.Local ServerPlayer viewer){
+        if(body.dead())Tissues.syncAge(body,viewer,now);
+    }
     @ModifyExpressionValue(method="spawn(Lnet/minecraft/world/entity/LivingEntity;ZLjava/util/List;Lnet/minecraft/world/phys/Vec3;)Lio/github/safedecimal/decayingaftermath/ragdola/RagBody;",
             at=@At(value="INVOKE",target="Lio/github/safedecimal/decayingaftermath/anatomy/Anatomy;rest(Lnet/minecraft/world/entity/LivingEntity;)Ljava/util/List;"))
     private List<Segment> nsfwaddon$launch(List<Segment> original,LivingEntity entity,boolean dead,List<Segment> prior,Vec3 velocity){

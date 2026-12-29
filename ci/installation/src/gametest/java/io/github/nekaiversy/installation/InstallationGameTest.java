@@ -152,6 +152,19 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 server.runOnServer(s -> {
                     execute(s,"nsfw setGoreLvL realistic",true);
                 });
+                context.waitFor(c->setting().equals("REALISTIC"));
+                context.runOnClient(c->{
+                    var screen=new io.github.safedecimal.decayingaftermath.client.MedicalInventoryScreen(c.player);
+                    c.gui.setScreen(screen);
+                    try{
+                        var part=screen.getClass().getDeclaredField("selected");
+                        part.setAccessible(true);
+                        part.set(screen,BodyPart.TORSO);
+                    }catch(ReflectiveOperationException e){throw new AssertionError(e);}
+                });
+                context.waitTicks(4);
+                context.takeScreenshot("inventory");
+                context.runOnClient(c->c.gui.screen().onClose());
                 for(float phase:new float[]{-1,-2,-3,-4,-5,.2f,.46f,.5f,.67f,.82f}){
                     context.runOnClient(c->{
                         LandingProbe.phase=phase==-3?.82:phase<=-4?.32:-1;
@@ -346,21 +359,28 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 LandingProbe.measure=true;
                 for(int i=0;i<12;i++){
                     var cow=net.minecraft.world.entity.EntityTypes.COW.create(level,net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-                    cow.setNoAi(true);
+                    cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
                     cow.setPos((i%4)*2.5-3.5,145,(i/4)*2.5+1);
                     cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE).setBaseValue(100);
                     check(level.addFreshEntity(cow),"Could not add herd");
                     herd.add(cow);
                 }
             });
-            context.waitFor(c->LandingProbe.draws.get()>0,100);
-            context.waitTicks(2);
+            context.waitTicks(21);
+            server.runOnServer(s->{
+                var cow=herd.getFirst();
+                System.out.println("HERD y="+cow.getY()+" drop="+cow.fallDistance+" navigation="+cow.getNavigation().getClass().getName()
+                        +" packets="+LandingProbe.packets+" draws="+LandingProbe.draws);
+            });
             context.takeScreenshot("mob-fall");
-            context.waitTicks(35);
+            context.waitTicks(6);
+            context.takeScreenshot("mob-turn");
+            context.waitTicks(32);
             server.runOnServer(s->{
                 LandingProbe.measure=false;
                 check(herd.stream().allMatch(m->m.isAlive()&&m.onGround()),"Herd did not land");
                 herd.forEach(net.minecraft.world.entity.Mob::discard);
+                check(LandingProbe.draws.get()>0,"Missing airborne mob draws");
                 check(LandingProbe.packets.get()>=24 && LandingProbe.steps.get()>0,"Missing packet or physics samples");
                 System.out.println("PERF_PASS herd=12 physicsSteps="+LandingProbe.steps+" physicsNs="+LandingProbe.physicsNs
                         +" mobDraws="+LandingProbe.draws+" mobSubmitNs="+LandingProbe.submitNs

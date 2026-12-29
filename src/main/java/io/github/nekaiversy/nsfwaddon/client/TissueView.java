@@ -12,12 +12,19 @@ import java.util.*;
 
 public final class TissueView {
     private static final Map<Integer,GoreEvent> living=new HashMap<>();
-    private static final Map<RagBody,Long> firstSeen=new WeakHashMap<>();
+    private static final Map<RagBody,Long> born=new WeakHashMap<>();
+    static void age(Minecraft mc,GoreEvent e){
+        if(mc.level==null)return;
+        for(var body:RagWorld.bodies(mc.level))if(body.dead()&&body.id()==e.subject()){
+            born.put(body,mc.level.getGameTime()-e.value());
+            return;
+        }
+    }
     static void receive(GoreEvent e){
         if(e.value()==0&&e.extra()==0)living.remove(e.subject());
         else living.put(e.subject(),e);
     }
-    static void clear(){living.clear();firstSeen.clear();}
+    static void clear(){living.clear();born.clear();}
     static void register(){
         LevelExtractionEvents.END_EXTRACTION.register(ctx->{
             var mc=Minecraft.getInstance();
@@ -32,7 +39,9 @@ public final class TissueView {
                 if(draw==null)continue;
                 var b=corpses.get(draw.look());
                 if(b==null)continue;
-                long age=now-firstSeen.computeIfAbsent(b,k->now);
+                Long start=born.get(b);
+                if(start==null)continue;
+                long age=now-start;
                 var pos=BlockPos.containing(b.bounds().getCenter());
                 float temperature=mc.level.getBiome(pos).value().getBaseTemperature();
                 float elapsed=age*Math.clamp(.55f+.7f*temperature,.15f,2f);

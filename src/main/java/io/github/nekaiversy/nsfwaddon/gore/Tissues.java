@@ -16,6 +16,15 @@ public final class Tissues {
     // Values do not retain the weak keys. A new medical body starts with healthy circulation.
     private static final Map<BodyModel,Tissues> active=Collections.synchronizedMap(new WeakHashMap<>());
     private static final Set<LivingEntity> severed=Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Map<RagBody,Long> born=new WeakHashMap<>();
+    public static void remember(LivingEntity entity,RagBody body){
+        if(body!=null && body.dead() && "flesh".equals(Anatomy.material(entity)))
+            born.put(body,entity.level().getGameTime());
+    }
+    public static void syncAge(RagBody body,ServerPlayer viewer,long now){
+        Long start=born.get(body);
+        if(start!=null)new GoreEvent(GoreEvent.AGE,body.id(),(int)Math.clamp(now-start,0,1000000),0,0,0,0).send(viewer);
+    }
     private final int[] time=new int[BodyPart.values().length];
     private int holes,remaining,cut,previous;
     public static Tissues of(BodyModel body){return active.computeIfAbsent(body,k->new Tissues());}
@@ -42,10 +51,17 @@ public final class Tissues {
                 left?OrganType.STOMACH:OrganType.LIVER,OrganType.INTESTINES})holes|=1<<organ.ordinal();
     }
     public static void register(){
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old,p,alive)->{
+            if(alive && ServerMedicalSystem.get(old).mode()!=BodySnapshot.Mode.DEAD){
+                var state=active.get(ServerMedicalSystem.get(old));
+                if(state!=null)of(ServerMedicalSystem.get(p)).load(state.save());
+            }else reset(p);
+        });
         ServerTickEvents.END_SERVER_TICK.register(server->{
             if(!GoreRules.level(server).detailed())return;
             for(var p:server.getPlayerList().getPlayers()){
-                if(!p.isAlive()||!ServerMedicalSystem.isReady(p))continue;
+                if(!p.isAlive()||p.isSpectator()||p.isCreative()||!ServerMedicalSystem.isReady(p)
+                        ||io.github.safedecimal.decayingaftermath.server.ServerAftermathSystem.active(p))continue;
                 var model=ServerMedicalSystem.get(p);
                 if(model.mode()!=BodySnapshot.Mode.DEAD)of(model).tick(p,model);
             }
@@ -124,6 +140,7 @@ public final class Tissues {
         for(var watcher:PlayerLookup.tracking(player))if(watcher!=player)clear.send(watcher);
     }
     public static void death(LivingEntity e,RagBody body){
+        remember(e,body);
         if(severed.remove(e)||e instanceof ServerPlayer p&&terminal(p))split(body);
     }
     public static void split(RagBody body){
