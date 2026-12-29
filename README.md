@@ -1,12 +1,12 @@
 # NSFW|Addon
 
-[**Latest release**](https://github.com/Nekaiversy/nsfwaddon/releases/latest) · [Download 0.1.0 (JAR)](https://github.com/Nekaiversy/nsfwaddon/releases/download/v0.1.0/nsfwaddon-0.1.0.jar)
+[**Latest release**](https://github.com/Nekaiversy/nsfwaddon/releases/latest) · [Download 0.2.0 (JAR)](https://github.com/Nekaiversy/nsfwaddon/releases/download/v0.2.0/nsfwaddon-0.2.0.jar)
 
 An official addon by Nekaiversy that adds 18+ content to Abjection.
 
-**Project status** — Version 0.1.0 is available for Minecraft 26.4.1 with Abjection 0.4.90 or newer.
+**Project status** — Version 0.2.0 for Minecraft 26.4.1 requires Abjection 0.4.91 or newer.
 
-**Content warning** — This addon depicts suicide and self-harm. It is intended for adults. To play without these features, install only the compatible version of Abjection.
+**Content warning** — This addon depicts graphic injuries, suicide and self-harm. It is intended for adults. To play without these features, install only the compatible version of Abjection.
 
 ## Installation
 
@@ -15,6 +15,19 @@ An official addon by Nekaiversy that adds 18+ content to Abjection.
 3. For multiplayer, use matching builds on the server and on each participating client.
 
 **Abjection is required.** Fabric Loader stops before the game starts if Abjection is missing or too old. Abjection works without this addon.
+
+## Gameplay
+
+Open `/nsfw gui` to view the current setting. The singleplayer owner and server operators can change it there or with `/nsfw setGoreLvL <level>`. Each world starts on **Medium**. Changes apply immediately and persist when you reopen the world.
+
+| Level | What changes | Totem of Undying |
+| --- | --- | --- |
+| `low` | Blood appears at 25% opacity. Injuries still affect gameplay. | Normal |
+| `medium` | Standard Abjection injuries and movement. | Normal |
+| `hard` | Visible wounds, partial loss of balance from 8 blocks and a limited camera roll. | Prevents this death but leaves you unconscious and injured, without the usual potion effects. |
+| `realistic` | Ten 3D organs, tissue damage, torso separation and decay. Loss of balance begins at 6 blocks. After at least 16 blocks and one second of falling, you lose control and the camera follows your head. | Breaks halfway through the animation. The item is consumed and you still die. |
+
+The heart in the medical view follows the patient's pulse on all four levels. The interface is available in English and Russian. See the [changelog](CHANGELOG.md) for upgrade notes.
 
 ## Build
 

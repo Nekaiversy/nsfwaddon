@@ -249,6 +249,17 @@ public final class InstallationGameTest implements FabricClientGameTest {
         }catch(ReflectiveOperationException e){throw new AssertionError(e);}
     }
 
+    // Seed elapsed time rather than waiting three minutes, then use real treatment and disk persistence.
+    private static int[] tissue(MinecraftServer server,int[] elapsed){
+        try{
+            var type=Class.forName("io.github.nekaiversy.nsfwaddon.gore.Tissues");
+            var body=ServerMedicalSystem.get(player(server));
+            var state=type.getMethod("of",body.getClass()).invoke(null,body);
+            if(elapsed!=null)type.getMethod("load",int[].class).invoke(state,(Object)elapsed);
+            return (int[])type.getMethod("save").invoke(state);
+        }catch(ReflectiveOperationException e){throw new AssertionError(e);}
+    }
+
     private static void singleplayer(ClientGameTestContext context){
         net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave saved;
         try(var world=context.worldBuilder().create()){
@@ -289,6 +300,7 @@ public final class InstallationGameTest implements FabricClientGameTest {
             server.runOnServer(s->{
                 var p=player(s);
                 check(!ServerMedicalSystem.canAct(p),"Realistic actions not locked");
+                check(!p.tryToStartFallFlying(),"Gliding allowed during uncontrolled rotation");
             });
             context.runOnClient(c->c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
             context.waitTicks(12);
@@ -380,16 +392,44 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 LandingProbe.measure=false;
                 check(herd.stream().allMatch(m->m.isAlive()&&m.onGround()),"Herd did not land");
                 herd.forEach(net.minecraft.world.entity.Mob::discard);
+                var body=ServerMedicalSystem.get(player(s));
+                int[] state=tissue(s,null);
+                state[BodyPart.LEFT_ARM.ordinal()]=30;
+                state[BodyPart.RIGHT_ARM.ordinal()]=180;
+                tissue(s,state);
+                for(var arm:new BodyPart[]{BodyPart.LEFT_ARM,BodyPart.RIGHT_ARM})
+                    body.treat(arm,io.github.safedecimal.decayingaftermath.medical.TreatmentKind.ANTISEPTIC,1);
+                body.damage(BodyPart.TORSO,5f,io.github.safedecimal.decayingaftermath.medical.DamageKind.PUNCTURE,
+                        io.github.safedecimal.decayingaftermath.medical.TorsoRegion.LEFT_ABDOMEN);
+                ServerMedicalSystem.syncNow(player(s));
                 check(LandingProbe.draws.get()>0,"Missing airborne mob draws");
                 check(LandingProbe.packets.get()>=24 && LandingProbe.steps.get()>0,"Missing packet or physics samples");
                 System.out.println("PERF_PASS herd=12 physicsSteps="+LandingProbe.steps+" physicsNs="+LandingProbe.physicsNs
                         +" mobDraws="+LandingProbe.draws+" mobSubmitNs="+LandingProbe.submitNs
                         +" gorePackets="+LandingProbe.packets+" payloadBytes="+LandingProbe.bytes);
             });
+            context.waitTicks(24);
+            server.runOnServer(s->{
+                var state=tissue(s,null);
+                check(state[BodyPart.LEFT_ARM.ordinal()]<=26,"Early treatment ignored");
+                check(state[BodyPart.RIGHT_ARM.ordinal()]>=181,"Established tissue damage disappeared");
+                check(state[BodyPart.values().length]!=0,"Missing organ damage");
+            });
+            context.runOnClient(c->c.gui.setScreen(new Scene(-2)));
+            context.waitTicks(3);
+            context.takeScreenshot("injured");
+            context.runOnClient(c->c.gui.setScreen(null));
         }
         try(var reopened=saved.open()){
             context.waitFor(c->c.player!=null&&c.gui.screen()==null&&setting().equals("REALISTIC"),400);
-            System.out.println("GORE_WORLD_PASS owner, isolation, flight, save/reload");
+            reopened.getServer().runOnServer(s->{
+                int[] state=tissue(s,null);
+                check(state[BodyPart.RIGHT_ARM.ordinal()]>=181 && state[BodyPart.values().length]!=0,
+                        "Lost injuries while reopening save");
+                ServerMedicalSystem.healFully(player(s));
+                check(java.util.Arrays.stream(tissue(s,null)).sum()==0,"Tissue state survived full recovery");
+            });
+            System.out.println("GORE_WORLD_PASS owner, isolation, flight, treatment, tissue save/reload");
         }
     }
 }
