@@ -4,6 +4,6 @@
   "package":"io.github.nekaiversy.nsfwaddon.mixin",
   "compatibilityLevel":"JAVA_25",
   "mixins":["BodyMixin","AirPoseMixin","FallMixin","RagBodyMixin","TraumaMixin","PersistenceMixin","ElytraMixin","TotemMixin","VanillaTotemMixin"],
-  "client":["CameraMixin","InputMixin","DecayMixin","OrganMixin","WoundAccess","BloodMeshMixin"],
+  "client":["SplitFrameMixin","CameraMixin","InputMixin","DecayMixin","OrganMixin","WoundAccess","BloodMeshMixin"],
   "injectors":{"defaultRequire":1}
 }

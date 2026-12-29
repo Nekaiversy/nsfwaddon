@@ -290,7 +290,17 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 check(rag!=null&&rag.segments().stream().filter(seg->seg.parent()<0).count()==2,"Spine did not separate");
             });
             context.runOnClient(c->c.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-            context.waitTicks(15);
+            context.waitFor(c -> {
+                var rag=RagWorld.live(c.player);
+                return rag!=null && rag.segments().stream().filter(part->part.parent()<0).count()==2;
+            },80);
+            context.waitTicks(18);
+            context.runOnClient(c->{
+                var pose=RagWorld.live(c.player).segments();
+                double distance=pose.get(0).center().distanceTo(pose.get(1).center());
+                check(distance>.45,"Client still drawing a joined torso");
+                System.out.println("SPLIT_PASS clientRoots=2 distance="+distance);
+            });
             context.takeScreenshot("segments");
             server.runOnServer(s->{
                 var p=player(s);
@@ -298,7 +308,8 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 ServerMedicalSystem.healFully(p);
             });
             context.runOnClient(c->c.options.setCameraType(CameraType.FIRST_PERSON));
-            context.waitTicks(5);
+            context.waitFor(c->RagWorld.live(c.player)==null,60);
+            server.runOnServer(s->check(ServerMedicalSystem.canAct(player(s)),"Treatment did not restore control"));
         }
         try(var reopened=saved.open()){
             context.waitFor(c->c.player!=null&&c.gui.screen()==null&&setting().equals("REALISTIC"),400);

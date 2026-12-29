@@ -54,8 +54,7 @@ public final class Tissues {
     private void tick(ServerPlayer p,BodyModel model){
         boolean full=GoreRules.level(p)==GoreLevel.REALISTIC;
         if(full&&remaining>0){
-            if(RagWorld.live(p)==null)RagWorld.fall(p);
-            split(RagWorld.live(p));
+            separate(p);
             if(--remaining==0){severed.add(p);model.kill();return;}
         }
         if(p.tickCount%20!=0)return;
@@ -82,6 +81,11 @@ public final class Tissues {
             e.send(p);for(var watcher:PlayerLookup.tracking(p))if(watcher!=p)e.send(watcher);
         }
     }
+    private static void separate(ServerPlayer p){
+        if(RagWorld.live(p)==null && RagWorld.fall(p)>0)
+            ((SplitBody)(Object)RagWorld.live(p)).nsfwaddon$automatic();
+        split(RagWorld.live(p));
+    }
     public static boolean terminal(ServerPlayer p){
         var state=active.get(ServerMedicalSystem.get(p));
         return state!=null&&state.remaining>0&&GoreRules.level(p)==GoreLevel.REALISTIC;
@@ -103,8 +107,7 @@ public final class Tissues {
             var b=m.snapshot();
             if(b.mode()!=BodySnapshot.Mode.DEAD){
                 state.remaining=Trauma.terminalTicks(b.blood(),b.oxygen());
-                RagWorld.fall(p);
-                split(RagWorld.live(p));
+                separate(p);
             }
         }else if(damage<16)return;
         if(!(e instanceof ServerPlayer))severed.add(e);
