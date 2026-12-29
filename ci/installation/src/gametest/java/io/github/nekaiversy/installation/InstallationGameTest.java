@@ -345,7 +345,7 @@ public final class InstallationGameTest implements FabricClientGameTest {
                 var level=player(s).level();
                 LandingProbe.measure=true;
                 for(int i=0;i<12;i++){
-                    var cow=net.minecraft.world.entity.EntityType.COW.create(level,net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    var cow=net.minecraft.world.entity.EntityTypes.COW.create(level,net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                     cow.setNoAi(true);
                     cow.setPos((i%4)*2.5-3.5,145,(i/4)*2.5+1);
                     cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SAFE_FALL_DISTANCE).setBaseValue(100);
