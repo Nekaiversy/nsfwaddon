@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/Nekaiversy/nsfwaddon/releases/tag/v0.3.0) — 2026-12-30
+
+### Added
+
+- An `extreme` Gore level with the full Realistic feature set, earlier fall thresholds, and a sixth fall stage.
+- English and Russian labels and help text for Extreme mode.
+
+### Changed
+
+- Abjection 0.4.93 is now the minimum supported version.
+- The release build verifies the exact Abjection 0.4.93 Raiver prerelease artifact.
+
 ## [0.2.0](https://github.com/Nekaiversy/nsfwaddon/releases/tag/v0.2.0) — 2026-12-29
 
 ### Added

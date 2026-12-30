@@ -17,7 +17,7 @@ abstract class OrganMixin {
     // Keep Abjection's cutaway, muscles and picking. Heart is the last glyph, drawn in front.
     @ModifyExpressionValue(method=EXTRACT,at=@At(value="FIELD",target="Lio/github/safedecimal/decayingaftermath/client/MedicalOrganOverlay;GLYPHS:Ljava/util/List;"))
     private static List<?> nsfwaddon$still(List<?> glyphs){
-        return GoreClient.level==GoreLevel.REALISTIC?List.of():glyphs.subList(0,glyphs.size()-1);
+        return GoreClient.level.realistic()?List.of():glyphs.subList(0,glyphs.size()-1);
     }
     @Inject(method=EXTRACT,at=@At("TAIL"))
     private static void nsfwaddon$organs(GuiGraphicsExtractor g,BodySnapshot body,double x,double y,

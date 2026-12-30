@@ -58,7 +58,7 @@ public final class Organs {
     }
     public static void draw(GuiGraphicsExtractor g,BodySnapshot b,double x,double y,BodyPart inspected,int flash){
         if(inspected==null||b.part(inspected).amputated())return;
-        boolean volume=GoreClient.level==GoreLevel.REALISTIC;
+        boolean volume=GoreClient.level.realistic();
         var hover=MedicalOrganOverlay.hover(b,x,y,inspected);
         var punctures=b.survival().organs().punctures();
         float beat=pulse(b);

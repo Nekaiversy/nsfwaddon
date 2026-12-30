@@ -31,7 +31,7 @@ public final class TissueView {
             if(mc.level==null||!GoreClient.level.detailed())return;
             long now=mc.level.getGameTime();
             if(now%100==0)living.keySet().removeIf(id->mc.level.getEntity(id)==null);
-            if(GoreClient.level!=GoreLevel.REALISTIC||RagWorld.bodies(mc.level).isEmpty())return;
+            if(!GoreClient.level.realistic()||RagWorld.bodies(mc.level).isEmpty())return;
             var corpses=new IdentityHashMap<RagBody.Appearance,RagBody>();
             for(var b:RagWorld.bodies(mc.level))if(b.dead())corpses.put(b.appearance(),b);
             for(var state:ctx.levelState().entityRenderStates){
@@ -66,7 +66,7 @@ public final class TissueView {
         return state!=null&&organ!=MedicalOrgan.BRAIN&&(state.extra()&(1<<OrganType.valueOf(organ.name()).ordinal()))!=0;
     }
     public static void overlay(GuiGraphicsExtractor g,BodyPart part,boolean slim){
-        if(GoreClient.level!=GoreLevel.REALISTIC||part==null)return;
+        if(!GoreClient.level.realistic()||part==null)return;
         var state=patient();
         if(state==null)return;
         int stage=(state.value()>>>(part.ordinal()*3))&7;

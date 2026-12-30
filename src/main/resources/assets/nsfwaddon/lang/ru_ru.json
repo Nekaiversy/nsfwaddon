@@ -27,10 +27,12 @@
   "nsfwaddon.gore.medium": "Средний",
   "nsfwaddon.gore.hard": "Сложный",
   "nsfwaddon.gore.realistic": "Реалистичный",
+  "nsfwaddon.gore.extreme": "Экстремальный",
   "nsfwaddon.gore.low.hint": "Меньше видимой крови и следов ран.",
   "nsfwaddon.gore.medium.hint": "Обычные травмы и тотемы Abjection.",
   "nsfwaddon.gore.hard.hint": "Видимые пробития, кувырки при падении и ослабленные тотемы.",
   "nsfwaddon.gore.realistic.hint": "Объёмные органы, некроз, разделение тела и потеря контроля при падении. Тотем ломается и не спасает.",
+  "nsfwaddon.gore.extreme.hint": "Всё из реалистичного режима, но с более ранней потерей контроля, сильнее вращением при падении и дополнительной стадией удара. Тотем ломается и не спасает.",
   "nsfwaddon.gore.io": "Не удалось сохранить уровень Gore.",
   "nsfwaddon.gore.set": "Уровень Gore изменён на «%s»"
 }

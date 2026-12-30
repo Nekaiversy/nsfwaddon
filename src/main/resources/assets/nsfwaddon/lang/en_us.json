@@ -27,10 +27,12 @@
   "nsfwaddon.gore.medium": "Medium",
   "nsfwaddon.gore.hard": "Hard",
   "nsfwaddon.gore.realistic": "Realistic",
+  "nsfwaddon.gore.extreme": "Extreme",
   "nsfwaddon.gore.low.hint": "Reduced blood and wound effects.",
   "nsfwaddon.gore.medium.hint": "Standard Abjection injuries and totems.",
   "nsfwaddon.gore.hard.hint": "Visible punctures, tumbling in long falls and weaker totems.",
   "nsfwaddon.gore.realistic.hint": "3D organs, necrosis, body separation and uncontrolled falls. Totems break without saving you.",
+  "nsfwaddon.gore.extreme.hint": "Realistic gore with earlier loss of control, stronger fall rotation and an extra impact stage. Totems break without saving you.",
   "nsfwaddon.gore.io": "Failed to save Gore level.",
   "nsfwaddon.gore.set": "Gore level changed to %s"
 }

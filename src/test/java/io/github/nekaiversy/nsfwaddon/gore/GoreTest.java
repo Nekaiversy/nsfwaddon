@@ -24,6 +24,13 @@ class GoreTest {
         assertFalse(GoreLevel.REALISTIC.locked(30,19));
         assertTrue(GoreLevel.REALISTIC.locked(16,20));
         assertEquals(5,GoreLevel.REALISTIC.stage(51,50));
+        assertTrue(GoreLevel.EXTREME.detailed());
+        assertTrue(GoreLevel.EXTREME.realistic());
+        assertTrue(GoreLevel.EXTREME.extreme());
+        assertEquals(1,GoreLevel.EXTREME.stage(4,10));
+        assertEquals(3,GoreLevel.EXTREME.stage(16,20));
+        assertTrue(GoreLevel.EXTREME.locked(11,30));
+        assertEquals(6,GoreLevel.EXTREME.stage(45,50));
     }
     @Test void injuryAndTotem() {
         assertEquals(60, Trauma.terminalTicks(0,0));

@@ -68,7 +68,7 @@ public final class Tissues {
         });
     }
     private void tick(ServerPlayer p,BodyModel model){
-        boolean full=GoreRules.level(p)==GoreLevel.REALISTIC;
+        boolean full=GoreRules.level(p).realistic();
         if(full&&remaining>0){
             separate(p);
             if(--remaining==0){severed.add(p);model.kill();return;}
@@ -104,10 +104,10 @@ public final class Tissues {
     }
     public static boolean terminal(ServerPlayer p){
         var state=active.get(ServerMedicalSystem.get(p));
-        return state!=null&&state.remaining>0&&GoreRules.level(p)==GoreLevel.REALISTIC;
+        return state!=null&&state.remaining>0&&GoreRules.level(p).realistic();
     }
     public static void impact(LivingEntity e,DamageSource source,float damage,Impact impact){
-        if(!(e.level() instanceof ServerLevel level)||GoreRules.level(level.getServer())!=GoreLevel.REALISTIC
+        if(!(e.level() instanceof ServerLevel level)||!GoreRules.level(level.getServer()).realistic()
                 ||!"flesh".equals(Anatomy.material(e))||impact.segment().part()!=BodyPart.TORSO)return;
         boolean blast=source.is(DamageTypeTags.IS_EXPLOSION);
         var attacker=source.getEntity();

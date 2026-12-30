@@ -38,7 +38,7 @@ abstract class BloodMeshMixin {
         voxel(p,u,v,n,-.83,-.64,-.18,-.35,.19,alpha|0xb54946,alpha|0x782331);
         voxel(p,u,v,n,.08,.34,.83,.63,.18,alpha|0xd57765,alpha|0x8b2332);
         if(size>=13&&(s.part()==BodyPart.TORSO||s.part()==BodyPart.HEAD)){
-            double d=GoreClient.level==GoreLevel.REALISTIC?.85:.26;
+            double d=GoreClient.level.extreme()?.98:GoreClient.level.realistic()?.85:.26;
             voxel(p,u,v,n,-.56,-.31,-.04,.34,d*.73,alpha|0xd8867e,alpha|0x982e46);
             voxel(p,u,v,n,.03,-.23,.51,.26,d,alpha|0xc9666b,alpha|0x853341);
         }

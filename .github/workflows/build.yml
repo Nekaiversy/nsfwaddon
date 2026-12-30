@@ -116,8 +116,8 @@ jobs:
             PROFILE=both
             dir=ci/installation/build/raiver
             mkdir -p "$dir"
-            curl -fsSL --retry 3 'https://github.com/Nekaiversy/abjection/releases/download/raiver/v0.4.92-b284b747bd9eea94cedbd6cbebf8d25a92985095/abjection-0.4.92-raiver-b284b747bd9e.jar' -o "$dir/abjection.jar"
-            echo "a659f4059e2759097d768836ca5f87a21038fb8f91c297303c88988214d4dd31  $dir/abjection.jar" | sha256sum -c -
+            curl -fsSL --retry 3 'https://github.com/Nekaiversy/abjection/releases/download/raiver/v0.4.93-f74e5d557819705f4820c99376074618172c8dda/abjection-0.4.93-raiver-f74e5d557819.jar' -o "$dir/abjection.jar"
+            echo "0bc053eafa06767ac1f52dd97e9cc1f7883a0887ad6106b9c3b494b221d6e10f  $dir/abjection.jar" | sha256sum -c -
           fi
           xvfb-run -a -s '-screen 0 1600x900x24' ./gradlew "${flags[@]}" -Pinstallation="$PROFILE" :installation:runClientGameTest
           grep -F "INSTALLATION_PASS profile=$PROFILE " "$game/logs/latest.log"

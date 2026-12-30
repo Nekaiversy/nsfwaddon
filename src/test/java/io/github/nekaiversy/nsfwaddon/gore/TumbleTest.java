@@ -18,10 +18,11 @@ class TumbleTest {
     }
     @Test void heightMatrix(){
         int[] heights={3,6,8,12,16,25,50,100};
-        int[] hard={0,0,1,1,2,3,4,4},real={0,1,1,2,3,3,4,5};
+        int[] hard={0,0,1,1,2,3,4,4},real={0,1,1,2,3,3,4,5},extreme={0,1,2,3,3,4,6,6};
         for(int i=0;i<heights.length;i++){
             assertEquals(hard[i],GoreLevel.HARD.stage(heights[i],48));
             assertEquals(real[i],GoreLevel.REALISTIC.stage(heights[i],48));
+            assertEquals(extreme[i],GoreLevel.EXTREME.stage(heights[i],48));
         }
     }
     @Test void angularMomentumAndCap(){

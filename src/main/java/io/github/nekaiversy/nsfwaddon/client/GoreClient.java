@@ -18,7 +18,7 @@ public final class GoreClient {
         else if(e.kind()==GoreEvent.FALL)FallView.receive(mc,e);
         else if(e.kind()==GoreEvent.BREAK)TotemBreak.start(mc,e); else if(e.kind()==GoreEvent.SYNC||e.kind()==GoreEvent.OPEN){
             if(e.value()<GoreLevel.HARD.ordinal()){FallView.reset();TissueView.clear();}
-            level=GoreLevel.values()[Math.clamp(e.value(),0,3)];
+            level=GoreLevel.values()[Math.clamp(e.value(),0,GoreLevel.values().length-1)];
             admin=e.extra()==1;
             if(mc.gui.screen() instanceof GoreScreen screen)screen.sync();
             else if(e.kind()==GoreEvent.OPEN)mc.gui.setScreen(new GoreScreen(mc.gui.screen()));

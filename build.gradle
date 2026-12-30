@@ -12,8 +12,10 @@ group = 'io.github.nekaiversy'
 version = providers.fileContents(layout.projectDirectory.file('VERSION')).asText.get().trim()
 
 // Verified upstream release. Never bundle the parent mod.
-def filename = "abjection-${abjection_version}.jar"
-def address = "https://github.com/Nekaiversy/abjection/releases/download/v${abjection_version}/${filename}"
+def filename = providers.gradleProperty('abjection_filename')
+        .orElse("abjection-${abjection_version}.jar").get()
+def address = providers.gradleProperty('abjection_url')
+        .orElse("https://github.com/Nekaiversy/abjection/releases/download/v${abjection_version}/${filename}").get()
 def checksum = abjection_sha256
 def dependencyFile = layout.buildDirectory.file("dependencies/${filename}")
 def fetchAbjection = tasks.register('fetchAbjection') {

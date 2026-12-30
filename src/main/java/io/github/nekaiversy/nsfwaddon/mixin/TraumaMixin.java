@@ -28,6 +28,6 @@ abstract class TraumaMixin {
     @Inject(method="cutCorpse",at=@At(value="INVOKE",
             target="Lio/github/safedecimal/decayingaftermath/anatomy/Impact;segment()Lio/github/safedecimal/decayingaftermath/anatomy/Segment;"))
     private static void nsfwaddon$cut(ServerPlayer p,RagBody body,Impact hit,CallbackInfo ci){
-        if(GoreRules.level(p)==GoreLevel.REALISTIC&&hit.segment().part()==BodyPart.TORSO)Tissues.split(body);
+        if(GoreRules.level(p).realistic()&&hit.segment().part()==BodyPart.TORSO)Tissues.split(body);
     }
 }
