@@ -57,6 +57,8 @@ public final class TotemBreak {
         float delta=Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
         drawPhase(g,(age+delta)/40f);
     }
+    public static boolean active(){return age>=0;}
+    public static void drawOverDeathScreen(GuiGraphicsExtractor g){draw(g);}
     public static void drawPhase(GuiGraphicsExtractor g,float t){
         float x=g.guiWidth()/2f,y=g.guiHeight()/2f;
         float r=Math.min(108,g.guiHeight()*.35f);

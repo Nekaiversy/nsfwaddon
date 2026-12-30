@@ -232,6 +232,12 @@ public final class InstallationGameTest implements FabricClientGameTest {
                     check(!p.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION),"False buff");
                 });
                 context.waitTicks(10);
+                context.runOnClient(c -> {
+                    try {
+                        var type=Class.forName("io.github.nekaiversy.nsfwaddon.client.TotemBreak");
+                        check((boolean)type.getMethod("active").invoke(null),"Realistic totem animation did not start");
+                    } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+                });
                 context.takeScreenshot("death-totem");
                 context.waitTicks(14);
                 context.takeScreenshot("death-break");

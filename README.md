@@ -1,6 +1,6 @@
 # NSFW|Addon
 
-[**Latest release**](https://github.com/Nekaiversy/nsfwaddon/releases/latest) · [Download 0.3.0 (JAR)](https://github.com/Nekaiversy/nsfwaddon/releases/download/v0.3.0/nsfwaddon-0.3.0.jar)
+[**Latest release**](https://github.com/Nekaiversy/nsfwaddon/releases/latest) · [Download 0.3.1 (JAR)](https://github.com/Nekaiversy/nsfwaddon/releases/download/v0.3.1/nsfwaddon-0.3.1.jar)
 
 An official addon by Nekaiversy that adds 18+ content to Abjection.
 

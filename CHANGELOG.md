@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/Nekaiversy/nsfwaddon/releases/tag/v0.3.1) — 2026-12-30
+
+### Fixed
+
+- The custom Realistic totem-break animation now renders above Minecraft's death screen.
+- The installation game test verifies that the client actually receives and starts the animation.
+
 ## [0.3.0](https://github.com/Nekaiversy/nsfwaddon/releases/tag/v0.3.0) — 2026-12-30
 
 ### Added
